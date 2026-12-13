@@ -27,8 +27,9 @@ estables. Git Flow completo: feature/* desde develop y PR a develop;
 release/X.Y.Z desde develop y PRs a main y develop; hotfix/X.Y.Z desde main y PRs
 a main y develop, o a una release activa. Conservar merge commits. No hacer pushes
 directos a develop/main. Ver CONTRIBUTING.md para el procedimiento de versiones.
-El usuario puede autorizar publicar una PR y hacer merge; seguir esa autorización
-cuando exista y esperar CI verde antes del merge.
+Las próximas PR hacia develop requieren revisión y aprobación explícita de Pablo
+(pmlerda). No habilitar auto-merge ni fusionar una PR por el solo hecho de publicarla
+o de que la CI pase. Esperar su autorización para el merge y CI verde.
 
 GitHub Free con este repositorio privado no aplica protecciones de ramas; no
 cambiar la visibilidad ni contratar un plan sin petición explícita. La CI valida
@@ -72,12 +73,33 @@ Link 3 y Cerrar sesión. Link 1 invita a colaborar en el GitHub del proyecto;
 el repositorio sigue privado, por eso se aclara pedir acceso a la cátedra.
 Link 2 y Link 3 son secciones de ejemplo. El login muestra Cátedra Análisis de
 Sistemas; se retiraron la marca FirstNet y las credenciales demo visibles.
-El usuario autorizó publicar una PR con los cambios y hacer merge a develop
-cuando la CI pase. Conservar la configuración real de Atlas solo en local.
+La PR #3 fue publicada y fusionada a develop con CI verde por autorización puntual
+del usuario. Esa autorización ya se completó y no se extiende a futuras PR.
+Conservar la configuración real de Atlas solo en local.
 
 ## Bitácora de trabajo
 
-Mantener BITACORA.md como registro de avances y pendientes. Al cerrar una jornada
-o completar una tarea, actualizar lo hecho, la validación y los pendientes reales.
-No marcar tareas terminadas sin verificarlas ni inventar trabajo futuro acordado.
-La próxima sesión debe comenzar revisando la bitácora. No registrar secretos.
+Mantener BITACORA.md como lista breve con dos secciones: Pendientes y Done.
+Al completar una tarea verificada, moverla a Done, marcar [x], tachar el texto con
+~~ y agregar Done junto a la fecha real de finalización en formato DD/MM/AAAA.
+El usuario no quiere registro diario, relatos de jornadas ni explicaciones largas.
+No inventar fechas ni marcar tareas terminadas sin verificarlas. La próxima sesión
+debe comenzar revisando la bitácora. No registrar secretos.
+
+## Próximos objetivos acordados
+
+Ver BITACORA.md: cambiar contraseña de admin de la aplicación; crear invitado con
+contraseña inicial invitado para la demo; publicar en hosting gratuito priorizando
+sin tarjeta; integrar publicación y consumo con un broker gratuito (RabbitMQ u otro
+por elegir); proteger develop contra borrado, force push y push directo, exigir CI
+y aprobación personal de Pablo y deshabilitar auto-merge. Son pendientes, no una
+orden de ejecutar todos ahora. No se modificaron todavía las reglas de GitHub.
+
+## Chat académico con IA por investigar
+
+El usuario quiere una sección de chat para que alumnos consulten el material de
+la cátedra. Registrar como objetivo pendiente en BITACORA.md; todavía no elegir
+ni contratar un modelo o proveedor. Evaluar alternativas gratuitas/locales y un
+prototipo RAG que recupere material relevante, cite sus fuentes y reconozca cuando
+no haya información suficiente. Respetar la arquitectura hexagonal y no enviar
+material a un proveedor externo ni publicar documentos por solo planificarlo.

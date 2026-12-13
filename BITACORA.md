@@ -1,67 +1,36 @@
-# Bitácora del proyecto
+# Bitácora de tareas
 
-Registro de avances y pendientes del trabajo práctico integrador de UTN.
-Actualizar este documento al completar tareas y al cerrar cada jornada.
+## Pendientes
 
-## Estado actual
+- [ ] Cambiar la contraseña de admin de la aplicación.
+- [ ] Crear el usuario invitado con contraseña invitado y definir sus permisos.
+- [ ] Verificar el acceso y cierre de sesión de ambos usuarios.
+- [ ] Cambiar la contraseña de conexión a Atlas, pasarla a User Secrets y comprobar la conexión.
+- [ ] Elegir un hosting gratuito, preferentemente sin tarjeta.
+- [ ] Publicar la aplicación con HTTPS y Atlas para acceder desde la web.
+- [ ] Automatizar el despliegue con la CI y el flujo de versiones.
+- [ ] Elegir un broker gratuito: RabbitMQ u otra alternativa.
+- [ ] Implementar y probar la publicación y el consumo de mensajes, respetando la arquitectura hexagonal.
+- [ ] Resolver el plan o la visibilidad del repositorio para habilitar las protecciones de ramas.
+- [ ] Proteger develop contra borrado, force push y push directo; exigir PR y CI verde.
+- [ ] Exigir la aprobación de Pablo antes del merge, invalidarla ante nuevos cambios y deshabilitar auto-merge y bypass.
+- [ ] Definir cómo revisar las PR creadas por Pablo y los permisos de los alumnos.
+- [ ] Preparar una guía para que los alumnos contribuyan en GitHub.
+- [ ] Definir el material de la cátedra y cómo cargarlo y actualizarlo para el chat.
+- [ ] Investigar un modelo de IA y dónde ejecutarlo, priorizando opciones gratuitas.
+- [ ] Implementar el chat sobre el material con búsqueda de fragmentos (RAG), fuentes y aviso cuando falte información.
+- [ ] Definir permisos, límites de uso e historial del chat y probar la calidad de sus respuestas.
+- [ ] Definir el contenido y los nombres definitivos de Link 2 y Link 3.
+- [ ] Revisar el nombre DocumentDb del adaptador para Atlas.
+- [ ] Agregar pruebas automatizadas del frontend.
 
-- Backend .NET 11 con arquitectura hexagonal y API REST.
-- Repositorios de usuarios: memoria, SQLite y DocumentDb compatible con MongoDB.
-- Frontend React con TypeScript; pantalla de acceso de la Cátedra Análisis de Sistemas.
-- Conexión local con MongoDB Atlas Free comprobada.
-- Pantalla autenticada con menú Link 1, Link 2, Link 3 y Cerrar sesión.
-- Git Flow completo; develop es la rama principal de trabajo y main contiene versiones estables.
-- CI de GitHub Actions para backend, frontend y reglas de Git Flow.
+## Done
 
-## Pendientes acordados
-
-- [ ] Cambiar en Atlas la contraseña compartida durante la demo.
-- [ ] Pasar la conexión local de Atlas a .NET User Secrets y retirar la contraseña del archivo de desarrollo.
-- [ ] Verificar el login después de cambiar la contraseña.
-
-## Ideas para decidir más adelante
-
-Estas opciones todavía no tienen una implementación acordada.
-
-- Definir el contenido de Link 2 y Link 3 y sus nombres definitivos.
-- Revisar el nombre DocumentDb del adaptador ahora que también usamos Atlas.
-- Agregar pruebas automatizadas del frontend para navegación y autenticación.
-- Elegir hosting gratuito para publicar el sitio; hoy se ejecuta localmente.
-- Evaluar un Message Broker para futuras pruebas de concepto.
-- Definir cómo dar acceso al repositorio privado a estudiantes que quieran colaborar.
-
-## Registro diario
-
-### 2026-12-13
-
-**Realizado**
-
-- Configuramos Atlas Free y conectamos el backend local al clúster.
-- Comprobamos el arranque, la inicialización de FirstNet/Users, el login admin/admin y la sesión autenticada.
-- Actualizamos el login: título de la cátedra, trabajo práctico integrador y frase de presentación; quitamos la marca FirstNet, las credenciales visibles y el título «Volvé a conectar».
-- Agregamos la pantalla posterior al login con menú, secciones de ejemplo y cierre de sesión.
-- Incorporamos una invitación a colaborar en GitHub con enlace al repositorio y aviso para pedir acceso.
-- Creamos esta bitácora y registramos las decisiones en AGENTS.md.
-- Preparamos la configuración de Atlas para compartir el proyecto: ejemplo sin secretos y archivo real excluido de Git.
-
-**Verificación**
-
-- API: health, login y consulta de sesión respondieron HTTP 200 contra Atlas.
-- Frontend: compilación y TypeScript correctos; navegación, ingreso y cierre de sesión comprobados en el navegador.
-- La CI ejecuta los tests de backend con MongoDB temporal, el build del frontend y las reglas de Git Flow. El resultado se consulta en la PR de la jornada.
-
-**Entrega de la jornada**
-
-[PR #3: pantalla de la cátedra, Atlas local y bitácora](https://github.com/pmlerda/FirstNet/pull/3), de `feature/atlas-local` a `develop`.
-El estado de la CI y la confirmación de merge quedan registrados en esa PR.
-
-**Próxima sesión**
-
-Comenzar por cambiar la contraseña de Atlas y mover la conexión a User Secrets.
-Luego elegir juntos la siguiente tarea de la bitácora.
-
-## Cómo registrar una jornada
-
-Agregar una entrada con fecha, cambios realizados, verificación y próximos pasos.
-Usar las casillas de pendientes para reflejar su estado real. No guardar claves,
-contraseñas ni cadenas de conexión reales en este documento.
+- [x] ~~Conectar el backend local con MongoDB Atlas Free y verificar el login.~~ — Done · 13/12/2026
+- [x] ~~Actualizar el login con los textos de la Cátedra Análisis de Sistemas.~~ — Done · 13/12/2026
+- [x] ~~Quitar la marca FirstNet y las credenciales de demostración de la pantalla.~~ — Done · 13/12/2026
+- [x] ~~Crear la pantalla autenticada con Link 1, Link 2, Link 3 y Cerrar sesión.~~ — Done · 13/12/2026
+- [x] ~~Agregar la invitación a colaborar en GitHub.~~ — Done · 13/12/2026
+- [x] ~~Excluir la conexión real de Atlas de Git y agregar un ejemplo sin secretos.~~ — Done · 13/12/2026
+- [x] ~~Publicar y fusionar la PR #3 en develop con CI verde.~~ — Done · 13/12/2026
+- [x] ~~Crear y simplificar la bitácora de tareas.~~ — Done · 13/12/2026
