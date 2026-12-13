@@ -2,6 +2,13 @@
 
 Trabajo práctico: login con ASP.NET Core 11, React y TypeScript. Arquitectura hexagonal con adaptadores de memoria y base de datos (EF Core/SQLite). Por defecto funciona sin base de datos.
 
+## Flujo de ramas y versiones
+
+Usamos Git Flow completo: feature/* → develop; release/* → main y develop;
+hotfix/* → main y develop (o release activa). develop es la rama predeterminada.
+Las versiones se etiquetan como vX.Y.Z después de integrar una release/hotfix en main
+y aprobar la CI. Ver [procedimiento y reglas](CONTRIBUTING.md).
+
 ## Abrir el proyecto
 
 En Visual Studio Code: Archivo → Abrir carpeta → `/Users/pablo/Source/FirstNet`.
@@ -78,6 +85,7 @@ cerrar sesión y volver a actualizar. `/api/auth/me` debe devolver 401 sin cooki
 
 El workflow [FirstNet CI](https://github.com/pmlerda/FirstNet/actions/workflows/ci.yml)
 se ejecuta en cada push y pull request, y se puede iniciar manualmente desde Actions.
+También verifica que las PR sigan Git Flow.
 
 - Backend: restaura dependencias, compila la solución en Release y ejecuta los tests unitarios y de integración.
 - Frontend: instala las dependencias con npm ci, verifica TypeScript y compila React.

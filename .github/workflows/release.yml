@@ -1,0 +1,57 @@
+name: Publicar version Git Flow
+
+on:
+  pull_request:
+    branches: [main]
+    types: [closed]
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Validar version integrada
+    if: github.event.pull_request.merged == true && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.flow.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - name: Comprobar Git Flow y obtener version
+        id: flow
+        run: node .github/scripts/gitflow.mjs
+
+  verificar:
+    name: Verificar commit integrado antes de publicar
+    needs: version
+    uses: ./.github/workflows/ci.yml
+
+  publicar:
+    name: Crear etiqueta y GitHub Release
+    needs: [version, verificar]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency:
+      group: release-v${{ needs.version.outputs.version }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          persist-credentials: false
+      - name: Publicar version sin mover etiquetas existentes
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const { publishRelease } = await import(process.env.GITHUB_WORKSPACE + '/.github/scripts/publish-release.mjs');
+            await publishRelease({ github, context, core });

@@ -3,7 +3,9 @@ name: FirstNet CI
 on:
   push:
   pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -13,6 +15,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  gitflow:
+    name: Git Flow - recorrido de PR
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Instalar Node.js 26
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          package-manager-cache: false
+
+      - name: Probar las reglas de Git Flow y versiones
+        run: node --test .github/scripts/gitflow.test.mjs .github/scripts/publish-release.test.mjs
+
+      - name: Validar origen y destino de la pull request
+        run: node .github/scripts/gitflow.mjs
+
   backend:
     name: Backend - compilacion y tests
     runs-on: ubuntu-latest
