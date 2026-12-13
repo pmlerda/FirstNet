@@ -74,6 +74,19 @@ npm run build
 Probar: credenciales incorrectas, acceso con admin/admin, actualizar la página,
 cerrar sesión y volver a actualizar. `/api/auth/me` debe devolver 401 sin cookie.
 
+## Integración continua
+
+El workflow [FirstNet CI](https://github.com/pmlerda/FirstNet/actions/workflows/ci.yml)
+se ejecuta en cada push y pull request, y se puede iniciar manualmente desde Actions.
+
+- Backend: restaura dependencias, compila la solución en Release y ejecuta los tests unitarios y de integración.
+- Frontend: instala las dependencias con npm ci, verifica TypeScript y compila React.
+
+Ambos trabajos se ejecutan en paralelo con .NET 11 y Node.js 26. Los tests de
+integración usan SQLite temporal y no necesitan una base externa ni credenciales.
+El frontend todavía no tiene una suite de tests automatizados; su comprobación
+actual es la validación de tipos y la compilación. Los resultados se ven en Actions.
+
 ## Alcance académico
 
 Credenciales fijas exclusivamente de demostración. La sesión dura 30 minutos
