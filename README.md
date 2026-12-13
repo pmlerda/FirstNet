@@ -10,6 +10,7 @@ Las versiones se etiquetan como vX.Y.Z después de integrar una release/hotfix e
 y aprobar la CI. Ver [procedimiento y reglas](CONTRIBUTING.md).
 
 La memoria de decisiones e instrucciones está en [AGENTS.md](AGENTS.md).
+Los avances diarios y pendientes están en [BITACORA.md](BITACORA.md).
 Los tres repositorios y su configuración están documentados en [backend/README.md](backend/README.md#repositorios-de-usuarios).
 
 ## Abrir el proyecto
@@ -42,7 +43,7 @@ Mantené ambas terminales abiertas. Para detener cada servidor: Control + C.
 
 ## Cómo funciona
 
-- `frontend/src/App.tsx`: formulario, bienvenida y cierre de sesión.
+- `frontend/src/App.tsx`: formulario, pantalla principal autenticada, menú y cierre de sesión.
 - `frontend/src/styles.css`: diseño adaptable a celular y escritorio.
 - `frontend/src/api.ts`: solicitudes HTTP a la API.
 - `frontend/vite.config.ts`: Vite redirige `/api` a http://localhost:5080.
@@ -107,3 +108,19 @@ reiniciar la API invalida las sesiones. Los servidores HTTP son para desarrollo
 local; una publicación requiere HTTPS, credenciales reales, provisión de usuarios reales y límites de intentos. Los adaptadores ya almacenan
 contraseñas con hash y sal. `npm run preview` permite
 revisar la compilación local; no es un servidor para publicar en producción.
+
+## Prueba local con MongoDB Atlas Free
+
+El adaptador `DocumentDb` usa MongoDB.Driver y también permite conectar con Atlas.
+Para activar Atlas localmente, copiá
+`backend/src/FirstNet.Api/appsettings.Development.example.json` como
+`backend/src/FirstNet.Api/appsettings.Development.json` y reemplazá la conexión de
+muestra por la de tu clúster. El archivo real está excluido de Git; nunca lo subas.
+Como alternativa recomendada, guardá la conexión en .NET User Secrets.
+
+En Atlas necesitás un usuario de base de datos y permitir tu IP actual.
+El ejemplo selecciona DocumentDb y habilita la creación del índice único y el
+usuario demo en `FirstNet/Users` solo al ejecutar en Development. No reemplaza
+un usuario existente. La contraseña del usuario de Atlas es diferente de la
+credencial de login de la aplicación. Sin configuración local, sigue usándose
+el repositorio en memoria. Las pruebas de CI no usan Atlas ni sus credenciales.

@@ -11,6 +11,7 @@ export default function App() {
   const [password, setPassword] = useState('')
   const [visible, setVisible] = useState(false)
   const [error, setError] = useState('')
+  const [section, setSection] = useState(1)
 
   useEffect(() => {
     let active = true
@@ -38,36 +39,52 @@ export default function App() {
       setUsername('')
       setPassword('')
       setVisible(false)
+      setSection(1)
     } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo cerrar sesión.') }
     finally { setBusy(false) }
   }
 
+  if (!checking && user) return <div className="dashboard">
+    <header className="dashboard-header">
+      <a className="campus-name" href="#inicio" onClick={() => setSection(1)}>Cátedra <span>Análisis de Sistemas</span></a>
+      <nav className="dashboard-nav" aria-label="Menú principal">
+        {[1, 2, 3].map(number => <a key={number} href={`#link-${number}`} aria-current={section === number ? 'page' : undefined} onClick={() => setSection(number)}>Link {number}</a>)}
+        <button onClick={signOut} disabled={busy}>{busy ? 'Cerrando sesión…' : 'Cerrar sesión'} <span aria-hidden="true">↗</span></button>
+      </nav>
+    </header>
+    <main className="dashboard-main" id={`link-${section}`}>
+      <div className="dashboard-greeting"><span className="eyebrow">NUESTRO ESPACIO DE APRENDIZAJE</span><p>Hola, {user.username}.</p></div>
+      {error && <p className="error" role="alert">{error}</p>}
+      {section === 1 ? <section className="collaboration" aria-labelledby="collaboration-title">
+        <span className="eyebrow">APRENDEMOS EN COMUNIDAD</span>
+        <h1 id="collaboration-title">Tu próxima idea puede ser<br /><em>nuestro próximo proyecto.</em></h1>
+        <p>Aprender también es compartir. Sumate al proyecto en GitHub: proponé una idea, contá qué podemos mejorar o animate a aportar código. Cada contribución nos ayuda a crecer juntos.</p>
+        <a className="github-link" href="https://github.com/pmlerda/FirstNet" target="_blank" rel="noopener noreferrer">Colaborar en GitHub <span aria-hidden="true">↗</span></a>
+        <p className="repository-note">Si todavía no tenés acceso al repositorio, pedíselo a la cátedra.</p>
+      </section> : <section className="section-placeholder" aria-labelledby="section-title">
+        <span className="eyebrow">ESPACIO PARA CONSTRUIR</span>
+        <h1 id="section-title">Link {section}</h1>
+        <p>Esta sección está lista para sumar las próximas actividades de la cátedra.</p>
+      </section>}
+    </main>
+    <footer className="dashboard-footer"><span>UTN · Trabajo práctico integrador</span><span>Aprender haciendo. Crecer compartiendo.</span></footer>
+  </div>
+
   return <main className="layout">
-    <section className="story" aria-label="FirstNet">
-      <a className="brand" href="/" aria-label="FirstNet, inicio"><span className="brand-icon">F.</span> FirstNet</a>
+    <section className="story" aria-label="Presentación del proyecto">
       <div className="story-content">
-        <span className="eyebrow">TU PRÓXIMO PASO</span>
-        <h1>Todo empieza<br />con una<br /><em>conexión.</em></h1>
+        <h1>Cátedra<br />Análisis de<br /><em>Sistemas.</em></h1>
         <p>Un espacio para aprender, construir<br className="desktop" /> y transformar ideas en proyectos.</p>
-        <div className="orbit" aria-hidden="true"><span /><span /><span /><b>F</b></div>
+        <div className="orbit" aria-hidden="true"><span /><span /><span /></div>
       </div>
-      <footer><span>UTN · Trabajo práctico</span><span>01 / Acceso</span></footer>
+      <footer><span>UTN · Trabajo práctico integrador</span><span>01 / Acceso</span></footer>
     </section>
 
     <section className="access" aria-label="Acceso a la cuenta">
       <div className="top-note">PROYECTO ACADÉMICO <span>●</span></div>
       <div className="card">
-        {checking ? <p role="status">Comprobando tu sesión…</p> : user ? <>
-          <div className="welcome-icon" aria-hidden="true">✓</div>
-          <span className="eyebrow">SESIÓN INICIADA</span>
-          <h2>Hola, {user.username}<span className="accent">.</span></h2>
-          <p className="subtitle">Ya estás dentro. Este es el inicio de tu proyecto.</p>
-          <dl className="profile"><div><dt>Usuario</dt><dd>{user.username}</dd></div><div><dt>Rol</dt><dd>{user.role}</dd></div></dl>
-          {error && <p className="error" role="alert">{error}</p>}
-          <button className="primary" onClick={signOut} disabled={busy}>{busy ? 'Cerrando sesión…' : 'Cerrar sesión'}<span aria-hidden="true">↗</span></button>
-        </> : <>
-          <span className="eyebrow">BIENVENIDO A FIRSTNET</span>
-          <h2>Volvé a conectar<span className="accent">.</span></h2>
+        {checking ? <p role="status">Comprobando tu sesión…</p> : <>
+          <span className="eyebrow">BIENVENIDO</span>
           <p className="subtitle">Ingresá tus datos para acceder a tu espacio.</p>
           <form onSubmit={submit} aria-busy={busy}>
             <label htmlFor="username">Usuario</label>
@@ -77,10 +94,9 @@ export default function App() {
             {error && <p className="error" role="alert">{error}</p>}
             <button className="primary" type="submit" disabled={busy}>{busy ? 'Ingresando…' : 'Iniciar sesión'}<span aria-hidden="true">↗</span></button>
           </form>
-          <div className="demo"><span className="demo-mark" aria-hidden="true">i</span><p>Cuenta de demostración<br /><strong>admin</strong><span className="divider">/</span><strong>admin</strong></p></div>
         </>}
       </div>
-      <footer>FirstNet <span>·</span> Aprender haciendo.</footer>
+      <footer>Aprender haciendo.</footer>
     </section>
   </main>
 }

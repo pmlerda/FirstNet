@@ -51,3 +51,33 @@ Las conversaciones sobre AWS, Azure, hosting y brokers fueron exploratorias.
 No se autorizaron cuentas, recursos cloud ni despliegues. No crear recursos cloud
 por implementar un adaptador. Service Bus y otros brokers no están implementados.
 Mantener actualizada esta memoria y los README cuando cambien estas decisiones.
+
+## Prueba local con Atlas
+
+El usuario eligió MongoDB Atlas Free como primer destino, con frontend y API
+locales. En feature/atlas-local, appsettings.Development.json selecciona el
+adaptador DocumentDb (MongoDB.Driver), inicializa FirstNet/Users y siembra admin
+solo en Development. La conexión real se conserva temporalmente en ese archivo local para la demo,
+excluido de Git mediante .gitignore. Se versiona solo un ejemplo sin credenciales.
+El usuario indicó que cambiará la contraseña posteriormente. Pendiente retirar
+la credencial del archivo y pasarla a User Secrets al realizar esa rotación.
+Conectividad real con Atlas verificada: el backend arrancó en Development,
+la inicialización finalizó y health, login admin/admin y consulta de sesión
+respondieron HTTP 200. API local: http://localhost:5080.
+
+## Pantalla autenticada
+
+Después del login se muestra una pantalla principal con menú Link 1, Link 2,
+Link 3 y Cerrar sesión. Link 1 invita a colaborar en el GitHub del proyecto;
+el repositorio sigue privado, por eso se aclara pedir acceso a la cátedra.
+Link 2 y Link 3 son secciones de ejemplo. El login muestra Cátedra Análisis de
+Sistemas; se retiraron la marca FirstNet y las credenciales demo visibles.
+El usuario autorizó publicar una PR con los cambios y hacer merge a develop
+cuando la CI pase. Conservar la configuración real de Atlas solo en local.
+
+## Bitácora de trabajo
+
+Mantener BITACORA.md como registro de avances y pendientes. Al cerrar una jornada
+o completar una tarea, actualizar lo hecho, la validación y los pendientes reales.
+No marcar tareas terminadas sin verificarlas ni inventar trabajo futuro acordado.
+La próxima sesión debe comenzar revisando la bitácora. No registrar secretos.
