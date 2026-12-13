@@ -1,6 +1,6 @@
 # FirstNet
 
-Trabajo práctico: login con ASP.NET Core 11, React y TypeScript. Arquitectura hexagonal con adaptadores de memoria y base de datos (EF Core/SQLite). Por defecto funciona sin base de datos.
+Trabajo práctico: login con ASP.NET Core 11, React y TypeScript. Arquitectura hexagonal con adaptadores de memoria, SQLite y Azure DocumentDB compatible con MongoDB. Por defecto funciona sin base de datos.
 
 ## Flujo de ramas y versiones
 
@@ -8,6 +8,9 @@ Usamos Git Flow completo: feature/* → develop; release/* → main y develop;
 hotfix/* → main y develop (o release activa). develop es la rama predeterminada.
 Las versiones se etiquetan como vX.Y.Z después de integrar una release/hotfix en main
 y aprobar la CI. Ver [procedimiento y reglas](CONTRIBUTING.md).
+
+La memoria de decisiones e instrucciones está en [AGENTS.md](AGENTS.md).
+Los tres repositorios y su configuración están documentados en [backend/README.md](backend/README.md#repositorios-de-usuarios).
 
 ## Abrir el proyecto
 
@@ -91,7 +94,8 @@ También verifica que las PR sigan Git Flow.
 - Frontend: instala las dependencias con npm ci, verifica TypeScript y compila React.
 
 Ambos trabajos se ejecutan en paralelo con .NET 11 y Node.js 26. Los tests de
-integración usan SQLite temporal y no necesitan una base externa ni credenciales.
+integración usan SQLite temporal y un MongoDB temporal que la CI inicia automáticamente;
+no necesitan una cuenta cloud ni credenciales reales.
 El frontend todavía no tiene una suite de tests automatizados; su comprobación
 actual es la validación de tipos y la compilación. Los resultados se ven en Actions.
 

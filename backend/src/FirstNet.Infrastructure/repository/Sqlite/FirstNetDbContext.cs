@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-namespace FirstNet.Infrastructure.Persistence;
+namespace FirstNet.Infrastructure.Repository.Sqlite;
 
 public sealed class FirstNetDbContext(DbContextOptions<FirstNetDbContext> options) : DbContext(options)
 {

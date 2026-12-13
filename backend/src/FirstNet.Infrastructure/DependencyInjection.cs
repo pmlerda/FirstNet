@@ -1,9 +1,13 @@
 using FirstNet.Application.Ports;
-using FirstNet.Infrastructure.Persistence;
+using FirstNet.Infrastructure.Repository;
+using FirstNet.Infrastructure.Repository.InMemory;
+using FirstNet.Infrastructure.Repository.Sqlite;
+using FirstNet.Infrastructure.Repository.DocumentDb;
 using FirstNet.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using MongoDB.Driver;
 namespace FirstNet.Infrastructure;
 
 public static class DependencyInjection
@@ -18,14 +22,35 @@ public static class DependencyInjection
                 services.AddSingleton<IUserRepository, InMemoryUserRepository>();
                 break;
             case "Sqlite":
-                var connection = configuration.GetConnectionString("FirstNet");
-                if (string.IsNullOrWhiteSpace(connection))
+                var sqliteConnection = configuration.GetConnectionString("FirstNet");
+                if (string.IsNullOrWhiteSpace(sqliteConnection))
                     throw new InvalidOperationException("Configurá ConnectionStrings:FirstNet para usar Sqlite.");
-                services.AddDbContext<FirstNetDbContext>(options => options.UseSqlite(connection));
-                services.AddScoped<IUserRepository, EfUserRepository>();
+                services.AddDbContext<FirstNetDbContext>(options => options.UseSqlite(sqliteConnection));
+                services.AddScoped<IUserRepository, SqliteUserRepository>();
+                break;
+            case "DocumentDb":
+                var connection = configuration.GetConnectionString("DocumentDb");
+                if (string.IsNullOrWhiteSpace(connection))
+                    throw new InvalidOperationException("Configurá ConnectionStrings:DocumentDb para usar DocumentDb.");
+                var settings = new DocumentDbOptions();
+                configuration.GetSection("Persistence:DocumentDb").Bind(settings);
+                settings.Validate();
+                // Una instancia del cliente administra el pool de conexiones de la aplicación.
+                services.AddSingleton(settings);
+                services.AddSingleton<IMongoClient>(_ =>
+                {
+                    var clientSettings = MongoClientSettings.FromConnectionString(connection);
+                    clientSettings.ServerSelectionTimeout = TimeSpan.FromSeconds(5);
+                    clientSettings.ConnectTimeout = TimeSpan.FromSeconds(5);
+                    return new MongoClient(clientSettings);
+                });
+                services.AddSingleton(sp => sp.GetRequiredService<IMongoClient>()
+                    .GetDatabase(settings.DatabaseName).GetCollection<UserDocument>(settings.CollectionName));
+                services.AddScoped<IUserRepository, DocumentDbUserRepository>();
+                services.AddScoped<DocumentDbInitializer>();
                 break;
             default:
-                throw new InvalidOperationException($"Proveedor de persistencia desconocido: {provider}. Usá InMemory o Sqlite.");
+                throw new InvalidOperationException($"Proveedor desconocido: {provider}. Usá InMemory, Sqlite o DocumentDb.");
         }
         return services;
     }
@@ -33,14 +58,23 @@ public static class DependencyInjection
     public static async Task InitializeFirstNetDatabaseAsync(this IServiceProvider services,
         IConfiguration configuration, bool isDevelopment, CancellationToken cancellationToken = default)
     {
-        if (configuration["Persistence:Provider"] != "Sqlite") return;
+        var provider = configuration["Persistence:Provider"] ?? "InMemory";
+        if (provider == "InMemory") return;
         var migrate = configuration.GetValue<bool>("Persistence:ApplyMigrations");
         var seedDemo = configuration.GetValue<bool>("Persistence:SeedDemoUser");
-        if (!isDevelopment && (migrate || seedDemo))
-            throw new InvalidOperationException("La creación automática y el usuario demo solo están habilitados en Development.");
-        if (!migrate && !seedDemo) return;
+        var initialize = provider == "DocumentDb" && configuration.GetValue<bool>("Persistence:DocumentDb:InitializeDatabase");
+        if (provider == "DocumentDb" && migrate)
+            throw new InvalidOperationException("ApplyMigrations solo corresponde a Sqlite; DocumentDb usa InitializeDatabase.");
+        if (!isDevelopment && (migrate || seedDemo || initialize))
+            throw new InvalidOperationException("La inicialización automática y el usuario demo solo están habilitados en Development.");
+        if (!migrate && !seedDemo && !initialize) return;
 
         await using var scope = services.CreateAsyncScope();
+        if (provider == "DocumentDb")
+        {
+            await scope.ServiceProvider.GetRequiredService<DocumentDbInitializer>().InitializeAsync(seedDemo, cancellationToken);
+            return;
+        }
         var db = scope.ServiceProvider.GetRequiredService<FirstNetDbContext>();
         if (migrate) await db.Database.MigrateAsync(cancellationToken);
         if (seedDemo && !await db.Users.AnyAsync(user => user.Username == "admin", cancellationToken))

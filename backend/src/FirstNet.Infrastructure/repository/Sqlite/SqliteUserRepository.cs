@@ -1,9 +1,9 @@
 using FirstNet.Application.Ports;
 using FirstNet.Domain;
 using Microsoft.EntityFrameworkCore;
-namespace FirstNet.Infrastructure.Persistence;
+namespace FirstNet.Infrastructure.Repository.Sqlite;
 
-public sealed class EfUserRepository(FirstNetDbContext db) : IUserRepository
+public sealed class SqliteUserRepository(FirstNetDbContext db) : IUserRepository
 {
     public async Task<User?> FindByUsernameAsync(string username, CancellationToken cancellationToken = default)
     {
