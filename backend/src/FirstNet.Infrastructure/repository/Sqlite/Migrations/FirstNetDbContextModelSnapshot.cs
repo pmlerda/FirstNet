@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
-namespace FirstNet.Infrastructure.Persistence.Migrations;
+namespace FirstNet.Infrastructure.Repository.Sqlite.Migrations;
 
 [DbContext(typeof(FirstNetDbContext))]
 public sealed class FirstNetDbContextModelSnapshot : ModelSnapshot
@@ -8,7 +8,7 @@ public sealed class FirstNetDbContextModelSnapshot : ModelSnapshot
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
         modelBuilder.HasAnnotation("ProductVersion", "11.0.1");
-        var users = modelBuilder.Entity("FirstNet.Infrastructure.Persistence.UserRow");
+        var users = modelBuilder.Entity("FirstNet.Infrastructure.Repository.Sqlite.UserRow");
         users.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("TEXT");
         users.Property<string>("Username").IsRequired().HasMaxLength(100).HasColumnType("TEXT");
         users.Property<string>("PasswordHash").IsRequired().HasMaxLength(500).HasColumnType("TEXT");

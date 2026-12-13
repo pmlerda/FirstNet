@@ -1,7 +1,9 @@
 using FirstNet.Application.Authentication;
 using FirstNet.Application.Ports;
 using FirstNet.Infrastructure;
-using FirstNet.Infrastructure.Persistence;
+using FirstNet.Infrastructure.Repository;
+using FirstNet.Infrastructure.Repository.InMemory;
+using FirstNet.Infrastructure.Repository.Sqlite;
 using FirstNet.Infrastructure.Security;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -51,7 +53,7 @@ public sealed class PersistenceTests
             await writer.SaveChangesAsync();
         }
         await using var reader = new FirstNetDbContext(options);
-        var repo = new EfUserRepository(reader);
+        var repo = new SqliteUserRepository(reader);
         var result = await new AuthenticateUser(repo, passwords).ExecuteAsync("admin", "admin");
         Assert.Equal(AuthenticationStatus.Success, result.Status);
         Assert.Equal("admin", result.User!.Username);

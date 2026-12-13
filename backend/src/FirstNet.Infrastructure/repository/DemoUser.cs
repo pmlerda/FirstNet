@@ -1,6 +1,6 @@
 using FirstNet.Application.Ports;
 using FirstNet.Domain;
-namespace FirstNet.Infrastructure.Persistence;
+namespace FirstNet.Infrastructure.Repository;
 
 public static class DemoUser
 {

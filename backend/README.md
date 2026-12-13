@@ -24,7 +24,7 @@ backend/
 
 - Domain: entidad User, sin dependencias de frameworks.
 - Application → Domain: caso de uso AuthenticateUser y puertos IUserRepository, IPasswordService e IAuthenticateUser.
-- Infrastructure → Application y Domain: adaptadores de memoria, EF Core/SQLite y hash de contraseñas de ASP.NET Identity.
+- Infrastructure → Application y Domain: adaptadores de memoria, EF Core/SQLite, Azure DocumentDB y hash de contraseñas de ASP.NET Identity.
 - API → Application e Infrastructure: adaptador HTTP, cookies, CSRF y composición de dependencias en Program.cs.
 
 La API convierte resultados del caso de uso en códigos HTTP. Application no conoce
@@ -94,3 +94,81 @@ Cada prueba SQLite tiene su propia conexión; no toca la base local del usuario.
 
 Las pruebas SQLite verifican SQLite; al elegir otro motor hay que ejecutar pruebas
 de integración contra ese motor. No se simula DbSet ni se usa el proveedor EF InMemory.
+
+## Repositorios de usuarios
+
+```text
+FirstNet.Infrastructure/
+├── repository/
+│   ├── DemoUser.cs
+│   ├── InMemory/InMemoryUserRepository.cs
+│   ├── Sqlite/
+│   │   ├── SqliteUserRepository.cs
+│   │   ├── FirstNetDbContext.cs
+│   │   ├── UserRow.cs
+│   │   └── Migrations/
+│   └── DocumentDb/
+│       ├── DocumentDbUserRepository.cs
+│       ├── DocumentDbOptions.cs
+│       ├── UserDocument.cs
+│       └── DocumentDbInitializer.cs
+└── Security/
+```
+
+Los tres implementan Application.Ports.IUserRepository. El caso de uso no conoce
+qué almacenamiento se seleccionó. Los modelos SQLite/BSON se convierten a User
+dentro de cada adaptador. Todos comparan username exactamente, con mayúsculas.
+Las migraciones SQLite conservan su ID y esquema al reorganizarse las carpetas.
+
+### Selección de proveedor
+
+| Persistence:Provider | Conexión requerida | Implementación |
+| --- | --- | --- |
+| InMemory (predeterminado) | Ninguna | InMemoryUserRepository |
+| Sqlite | ConnectionStrings:FirstNet | SqliteUserRepository |
+| DocumentDb | ConnectionStrings:DocumentDb | DocumentDbUserRepository |
+
+### DocumentDB compatible con MongoDB
+
+Usa MongoDB.Driver con la cadena suministrada por Azure DocumentDB, incluidos sus
+parámetros TLS y autenticación. No es el SDK de Cosmos DB for NoSQL ni AWS DocumentDB.
+No se creó ningún recurso cloud. Mantener la conexión real en variables de entorno
+o secretos, nunca en Git. El archivo appsettings.json no contiene credenciales.
+
+Desde backend, después de configurar ConnectionStrings__DocumentDb fuera del repo:
+
+```bash
+Persistence__Provider=DocumentDb \
+Persistence__DocumentDb__DatabaseName=FirstNet \
+Persistence__DocumentDb__CollectionName=Users \
+dotnet run --project src/FirstNet.Api/FirstNet.Api.csproj
+```
+
+La selección de DocumentDb no crea ni siembra usuarios por defecto. Para preparar
+una base de DESARROLLO, agregar Persistence__DocumentDb__InitializeDatabase=true
+para crear el índice único por username. Persistence__SeedDemoUser=true también
+prepara el índice y agrega admin/admin con hash únicamente si no existe. No cambia
+su contraseña ni su rol si ya existe. La inicialización automática está bloqueada
+fuera de Development. ApplyMigrations es solo para SQLite y se rechaza en DocumentDb.
+
+Para una base existente, provisionar el índice único username y usuarios con
+_id GUID como string, username, passwordHash (ASP.NET Identity) y role; dejar ambas
+opciones de inicialización/seed en false. No hay registro ni ABM de usuarios aún.
+
+### Pruebas del adaptador DocumentDb
+
+Los tests unitarios usan un doble de IMongoCollection y verifican mapeo BSON,
+filtro exacto, cancelación, duplicados, configuración y aislamiento del dominio.
+Los tests de integración usan un MongoDB REAL temporal por test. La CI inicia
+MongoDB 8.0 y siempre los ejecuta. Localmente, si no hay servidor, se omiten con
+un motivo explícito. Con un servidor local disponible, ejecutar desde backend:
+
+```bash
+FIRSTNET_TEST_MONGODB='mongodb://localhost:27017/?serverSelectionTimeoutMS=5000' \
+dotnet test FirstNet.slnx
+```
+
+Solo se crean/eliminan bases con prefijo firstnet_tests_ y GUID aleatorio. No usar
+credenciales de producción. MongoDB verifica el protocolo, consultas e índices;
+la compatibilidad concreta de Azure DocumentDB deberá verificarse con un cluster
+de prueba cuando se autorice disponer de él. No se afirma haber probado Azure.
