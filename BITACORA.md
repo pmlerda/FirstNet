@@ -18,7 +18,6 @@ Actualizar este documento al completar tareas y al cerrar cada jornada.
 - [ ] Cambiar en Atlas la contraseña compartida durante la demo.
 - [ ] Pasar la conexión local de Atlas a .NET User Secrets y retirar la contraseña del archivo de desarrollo.
 - [ ] Verificar el login después de cambiar la contraseña.
-- [ ] Publicar la PR de esta jornada, esperar CI verde y hacer merge a develop.
 
 ## Ideas para decidir más adelante
 
@@ -49,7 +48,12 @@ Estas opciones todavía no tienen una implementación acordada.
 
 - API: health, login y consulta de sesión respondieron HTTP 200 contra Atlas.
 - Frontend: compilación y TypeScript correctos; navegación, ingreso y cierre de sesión comprobados en el navegador.
-- CI de la PR: pendiente al preparar esta entrada.
+- La CI ejecuta los tests de backend con MongoDB temporal, el build del frontend y las reglas de Git Flow. El resultado se consulta en la PR de la jornada.
+
+**Entrega de la jornada**
+
+[PR #3: pantalla de la cátedra, Atlas local y bitácora](https://github.com/pmlerda/FirstNet/pull/3), de `feature/atlas-local` a `develop`.
+El estado de la CI y la confirmación de merge quedan registrados en esa PR.
 
 **Próxima sesión**
 
