@@ -11,3 +11,6 @@
 *.db-shm
 *.db-wal
 TestResults/
+
+# Configuración local de desarrollo con credenciales (no versionar)
+/backend/src/FirstNet.Api/appsettings.Development.json
