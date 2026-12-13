@@ -1,2 +1,84 @@
 # FirstNet
-Primer proyecto de .net
+
+Trabajo práctico: login con ASP.NET Core 11, React y TypeScript. Arquitectura hexagonal con adaptadores de memoria y base de datos (EF Core/SQLite). Por defecto funciona sin base de datos.
+
+## Abrir el proyecto
+
+En Visual Studio Code: Archivo → Abrir carpeta → `/Users/pablo/Source/FirstNet`.
+
+## Ejecutar (dos terminales)
+
+Terminal 1, API:
+
+```bash
+cd /Users/pablo/Source/FirstNet/backend
+dotnet run --project src/FirstNet.Api/FirstNet.Api.csproj
+```
+
+Si la terminal no reconoce `dotnet`, cerrala y abrí una nueva. También podés usar
+`/usr/local/share/dotnet/dotnet run --project src/FirstNet.Api/FirstNet.Api.csproj`.
+
+Terminal 2, pantalla:
+
+```bash
+cd /Users/pablo/Source/FirstNet/frontend
+npm ci
+npm run dev
+```
+
+Abrí http://localhost:5173. Usuario: `admin`. Contraseña: `admin`.
+Mantené ambas terminales abiertas. Para detener cada servidor: Control + C.
+`npm ci` solo es necesario en la primera ejecución o al cambiar las dependencias.
+
+## Cómo funciona
+
+- `frontend/src/App.tsx`: formulario, bienvenida y cierre de sesión.
+- `frontend/src/styles.css`: diseño adaptable a celular y escritorio.
+- `frontend/src/api.ts`: solicitudes HTTP a la API.
+- `frontend/vite.config.ts`: Vite redirige `/api` a http://localhost:5080.
+- `backend/src/FirstNet.Api/Program.cs`: composición de dependencias y autenticación HTTP.
+- `backend/src/FirstNet.Api/Endpoints`: adaptador de entrada REST.
+- `backend/src`: dominio, casos de uso, puertos y adaptadores.
+- `backend/tests`: pruebas unitarias y de integración.
+
+Ver [arquitectura y configuración de storage](backend/README.md).
+
+El frontend envía JSON. El backend verifica las credenciales y entrega una cookie
+HttpOnly que el navegador envía en las siguientes solicitudes. No se guarda la
+contraseña en localStorage. Al actualizar la página se consulta la sesión real.
+Los POST requieren un token antifalsificación (CSRF).
+
+## API REST
+
+| Método | Ruta | Resultado |
+| --- | --- | --- |
+| GET | `/api/health` | Estado de la API |
+| GET | `/api/auth/csrf` | Token para los POST; conservar la cookie recibida |
+| POST | `/api/auth/login` | JSON `{ "username": "admin", "password": "admin" }` |
+| GET | `/api/auth/me` | Usuario actual; 401 si no hay sesión |
+| POST | `/api/auth/logout` | Cierra la sesión; requiere autenticación |
+
+En los POST, enviar el token de `/csrf` en el encabezado `X-CSRF-TOKEN`.
+Después de iniciar sesión, obtener un token nuevo antes del siguiente POST.
+
+## Verificar
+
+```bash
+cd /Users/pablo/Source/FirstNet/backend
+dotnet build FirstNet.slnx
+dotnet test FirstNet.slnx
+cd /Users/pablo/Source/FirstNet/frontend
+npm run build
+```
+
+Probar: credenciales incorrectas, acceso con admin/admin, actualizar la página,
+cerrar sesión y volver a actualizar. `/api/auth/me` debe devolver 401 sin cookie.
+
+## Alcance académico
+
+Credenciales fijas exclusivamente de demostración. La sesión dura 30 minutos
+con renovación mientras se usa. Las claves criptográficas viven en memoria:
+reiniciar la API invalida las sesiones. Los servidores HTTP son para desarrollo
+local; una publicación requiere HTTPS, credenciales reales, provisión de usuarios reales y límites de intentos. Los adaptadores ya almacenan
+contraseñas con hash y sal. `npm run preview` permite
+revisar la compilación local; no es un servidor para publicar en producción.

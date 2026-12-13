@@ -1,0 +1,40 @@
+export type User = { username: string; role: string }
+
+async function request(path: string, options?: RequestInit): Promise<Response> {
+  let response: Response
+  try {
+    response = await fetch(`/api${path}`, { ...options, credentials: 'same-origin' })
+  } catch {
+    throw new Error('No se pudo conectar con la API. Verificá que esté ejecutándose.')
+  }
+  if (!response.ok) {
+    const body = await response.json().catch(() => null)
+    throw new Error(body?.message ?? (response.status === 401
+      ? 'Tu sesión no está activa. Volvé a ingresar.'
+      : 'No se pudo completar la solicitud. Verificá que la API esté ejecutándose.'))
+  }
+  return response
+}
+
+async function post(path: string, body?: object) {
+  // Se obtiene un token nuevo para la identidad actual en cada operación.
+  const { token } = await (await request('/auth/csrf')).json()
+  return request(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token },
+    body: body ? JSON.stringify(body) : undefined,
+  })
+}
+
+export async function currentUser(): Promise<User | null> {
+  let response: Response
+  try { response = await fetch('/api/auth/me', { credentials: 'same-origin' }) }
+  catch { throw new Error('No se pudo conectar con la API. Verificá que esté ejecutándose.') }
+  if (response.status === 401) return null
+  if (!response.ok) throw new Error('No se pudo consultar la sesión. Verificá que la API esté ejecutándose.')
+  return response.json()
+}
+export async function login(username: string, password: string): Promise<User> {
+  return (await post('/auth/login', { username, password })).json()
+}
+export async function logout(): Promise<void> { await post('/auth/logout') }

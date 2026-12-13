@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FirstNet.Api/FirstNet.Api.csproj" />
+    <Project Path="src/FirstNet.Domain/FirstNet.Domain.csproj" />
+    <Project Path="src/FirstNet.Application/FirstNet.Application.csproj" />
+    <Project Path="src/FirstNet.Infrastructure/FirstNet.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FirstNet.UnitTests/FirstNet.UnitTests.csproj" />
+    <Project Path="tests/FirstNet.IntegrationTests/FirstNet.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

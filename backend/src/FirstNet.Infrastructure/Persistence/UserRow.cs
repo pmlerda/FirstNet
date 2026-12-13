@@ -1,0 +1,17 @@
+using FirstNet.Domain;
+namespace FirstNet.Infrastructure.Persistence;
+
+// Modelo de persistencia separado de la entidad del dominio.
+public sealed class UserRow
+{
+    public Guid Id { get; set; }
+    public string Username { get; set; } = "";
+    public string PasswordHash { get; set; } = "";
+    public string Role { get; set; } = "";
+
+    public User ToDomain() => new(Id, Username, PasswordHash, Role);
+    public static UserRow FromDomain(User user) => new()
+    {
+        Id = user.Id, Username = user.Username, PasswordHash = user.PasswordHash, Role = user.Role
+    };
+}

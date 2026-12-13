@@ -1,0 +1,16 @@
+{
+  "folders": [
+    {
+      "name": "FirstNet",
+      "path": "."
+    }
+  ],
+  "settings": {
+    "dotnet.defaultSolution": "backend/FirstNet.slnx"
+  },
+  "extensions": {
+    "recommendations": [
+      "ms-dotnettools.csdevkit"
+    ]
+  }
+}
