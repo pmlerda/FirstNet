@@ -10,7 +10,7 @@ Las versiones se etiquetan como vX.Y.Z después de integrar una release/hotfix e
 y aprobar la CI. Ver [procedimiento y reglas](CONTRIBUTING.md).
 
 La memoria de decisiones e instrucciones está en [AGENTS.md](AGENTS.md).
-Los avances diarios y pendientes están en [BITACORA.md](BITACORA.md).
+Las tareas pendientes y terminadas están en [BITACORA.md](BITACORA.md).
 Los tres repositorios y su configuración están documentados en [backend/README.md](backend/README.md#repositorios-de-usuarios).
 
 ## Abrir el proyecto
