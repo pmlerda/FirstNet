@@ -77,10 +77,14 @@ public static class DependencyInjection
         }
         var db = scope.ServiceProvider.GetRequiredService<FirstNetDbContext>();
         if (migrate) await db.Database.MigrateAsync(cancellationToken);
-        if (seedDemo && !await db.Users.AnyAsync(user => user.Username == "admin", cancellationToken))
+        if (seedDemo)
         {
             var passwords = scope.ServiceProvider.GetRequiredService<IPasswordService>();
-            db.Users.Add(UserRow.FromDomain(DemoUser.Create(passwords)));
+            foreach (var demo in DemoUser.CreateAll(passwords))
+            {
+                if (!await db.Users.AnyAsync(user => user.Username == demo.Username, cancellationToken))
+                    db.Users.Add(UserRow.FromDomain(demo));
+            }
             await db.SaveChangesAsync(cancellationToken);
         }
     }

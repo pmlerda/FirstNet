@@ -63,11 +63,15 @@ public sealed class DocumentDbIntegrationTests : IAsyncLifetime
         var initializer=new DocumentDbInitializer(Users,passwords);
         await initializer.InitializeAsync(true);
         var admin=(await new DocumentDbUserRepository(Users).FindByUsernameAsync("admin"))!;
+        var student=(await new DocumentDbUserRepository(Users).FindByUsernameAsync("alumno"))!;
+        var studentHash=passwords.Hash(student,"student-changed");
+        await Users.UpdateOneAsync(u => u.Username=="alumno",Builders<UserDocument>.Update.Set(u=>u.PasswordHash,studentHash));
         var changedHash=passwords.Hash(admin,"changed");
         await Users.UpdateOneAsync(u => u.Username=="admin",Builders<UserDocument>.Update.Set(u=>u.PasswordHash,changedHash));
         await initializer.InitializeAsync(true);
-        Assert.Equal(1,await Users.CountDocumentsAsync(Builders<UserDocument>.Filter.Empty));
+        Assert.Equal(2,await Users.CountDocumentsAsync(Builders<UserDocument>.Filter.Empty));
         Assert.Equal(changedHash,(await new DocumentDbUserRepository(Users).FindByUsernameAsync("admin"))!.PasswordHash);
+        Assert.Equal(studentHash,(await new DocumentDbUserRepository(Users).FindByUsernameAsync("alumno"))!.PasswordHash);
     }
 
     [MongoFact]
@@ -77,6 +81,10 @@ public sealed class DocumentDbIntegrationTests : IAsyncLifetime
         var authenticate=new AuthenticateUser(new DocumentDbUserRepository(Users),passwords);
         Assert.Equal(AuthenticationStatus.Success,(await authenticate.ExecuteAsync("admin","admin")).Status);
         Assert.Equal(AuthenticationStatus.InvalidCredentials,(await authenticate.ExecuteAsync("admin","wrong")).Status);
+        var student=await authenticate.ExecuteAsync("alumno","2k6");
+        Assert.Equal(AuthenticationStatus.Success,student.Status);
+        Assert.Equal("Alumno",student.User!.Role);
+        Assert.Equal(AuthenticationStatus.InvalidCredentials,(await authenticate.ExecuteAsync("alumno","wrong")).Status);
     }
 
     [MongoFact]

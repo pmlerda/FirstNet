@@ -39,7 +39,7 @@ Desde /Users/pablo/Source/FirstNet/backend:
 dotnet run --project src/FirstNet.Api/FirstNet.Api.csproj
 ```
 
-Persistence:Provider = InMemory en appsettings.json. El adaptador crea admin/admin
+Persistence:Provider = InMemory en appsettings.json. El adaptador crea admin/admin y alumno/2k6
 con hash y sal. No se crea ni se conecta ninguna base en este modo.
 
 ## Probar el adaptador real de base de datos (optativo)
@@ -55,8 +55,8 @@ Persistence__SeedDemoUser=true \
 dotnet run --project src/FirstNet.Api/FirstNet.Api.csproj
 ```
 
-El perfil local fija Development. Se aplica la migración InitialUsers y se agrega
-admin únicamente si no existe. No se sobrescriben usuarios ni contraseñas existentes.
+El perfil local fija Development. Se aplica la migración InitialUsers y se agregan
+admin y alumno únicamente si no existen. No se sobrescriben usuarios ni contraseñas existentes.
 El archivo firstnet.local.db queda en backend/src/FirstNet.Api y está excluido de Git. Para volver
 a memoria, detener y ejecutar el comando habitual sin esas variables.
 
@@ -65,7 +65,7 @@ ApplyMigrations=false y SeedDemoUser=false. No se crea ni modifica el esquema al
 iniciar la API en ese modo. La base debe contener usuarios con PasswordHash compatible
 con PasswordHasher<User> de ASP.NET Identity, nunca contraseñas en texto plano.
 
-La aplicación automática de migraciones y la creación de admin/admin están bloqueadas
+La aplicación automática de migraciones y la creación de usuarios demo están bloqueadas
 fuera de Development. El modo InMemory es exclusivamente para el práctico.
 
 ## Cambiar a otro storage
@@ -147,8 +147,8 @@ dotnet run --project src/FirstNet.Api/FirstNet.Api.csproj
 La selección de DocumentDb no crea ni siembra usuarios por defecto. Para preparar
 una base de DESARROLLO, agregar Persistence__DocumentDb__InitializeDatabase=true
 para crear el índice único por username. Persistence__SeedDemoUser=true también
-prepara el índice y agrega admin/admin con hash únicamente si no existe. No cambia
-su contraseña ni su rol si ya existe. La inicialización automática está bloqueada
+prepara el índice y agrega admin/admin y alumno/2k6 con hash únicamente si no existen. No cambia
+las contraseñas ni los roles de usuarios existentes. La inicialización automática está bloqueada
 fuera de Development. ApplyMigrations es solo para SQLite y se rechaza en DocumentDb.
 
 Para una base existente, provisionar el índice único username y usuarios con
