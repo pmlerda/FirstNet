@@ -1,6 +1,6 @@
 using FirstNet.Domain;
 using MongoDB.Bson.Serialization.Attributes;
-namespace FirstNet.Infrastructure.Repository.DocumentDb;
+namespace FirstNet.Infrastructure.Repository.MongoDb;
 
 [BsonIgnoreExtraElements]
 public sealed class UserDocument

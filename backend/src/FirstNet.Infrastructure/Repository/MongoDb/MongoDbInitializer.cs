@@ -1,8 +1,8 @@
 using FirstNet.Application.Ports;
 using MongoDB.Driver;
-namespace FirstNet.Infrastructure.Repository.DocumentDb;
+namespace FirstNet.Infrastructure.Repository.MongoDb;
 
-public sealed class DocumentDbInitializer(IMongoCollection<UserDocument> users, IPasswordService passwords)
+public sealed class MongoDbInitializer(IMongoCollection<UserDocument> users, IPasswordService passwords)
 {
     public async Task InitializeAsync(bool seedDemoUser, CancellationToken cancellationToken = default)
     {

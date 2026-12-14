@@ -1,6 +1,6 @@
 # FirstNet
 
-Trabajo práctico: login con ASP.NET Core 11, React y TypeScript. Arquitectura hexagonal con adaptadores de memoria, SQLite y Azure DocumentDB compatible con MongoDB. Por defecto funciona sin base de datos.
+Trabajo práctico: login con ASP.NET Core 11, React y TypeScript. Arquitectura hexagonal con adaptadores de memoria, SQLite y MongoDB / Atlas. Por defecto funciona sin base de datos.
 
 ## Flujo de ramas y versiones
 
@@ -112,7 +112,7 @@ revisar la compilación local; no es un servidor para publicar en producción.
 
 ## Prueba local con MongoDB Atlas Free
 
-El adaptador `DocumentDb` usa MongoDB.Driver y también permite conectar con Atlas.
+El adaptador `MongoDb` usa MongoDB.Driver y también permite conectar con Atlas.
 Para activar Atlas localmente, copiá
 `backend/src/FirstNet.Api/appsettings.Development.example.json` como
 `backend/src/FirstNet.Api/appsettings.Development.json` y reemplazá la conexión de
@@ -120,8 +120,12 @@ muestra por la de tu clúster. El archivo real está excluido de Git; nunca lo s
 Como alternativa recomendada, guardá la conexión en .NET User Secrets.
 
 En Atlas necesitás un usuario de base de datos y permitir tu IP actual.
-El ejemplo selecciona DocumentDb y habilita la creación del índice único y los
+El ejemplo selecciona MongoDb y habilita la creación del índice único y los
 usuarios demo admin y alumno en `FirstNet/Users` solo al ejecutar en Development. No reemplaza
 un usuario existente. La contraseña del usuario de Atlas es diferente de la
 credencial de login de la aplicación. Sin configuración local, sigue usándose
 el repositorio en memoria. Las pruebas de CI no usan Atlas ni sus credenciales.
+
+El proveedor usa `Persistence:Provider=MongoDb`, la sección `Persistence:MongoDb`
+y la conexión `ConnectionStrings:MongoDb`. Al actualizar una configuración propia
+o variables de entorno, usar estos nombres. La base y los usuarios no cambian.

@@ -2,7 +2,7 @@ using FirstNet.Application.Ports;
 using FirstNet.Infrastructure.Repository;
 using FirstNet.Infrastructure.Repository.InMemory;
 using FirstNet.Infrastructure.Repository.Sqlite;
-using FirstNet.Infrastructure.Repository.DocumentDb;
+using FirstNet.Infrastructure.Repository.MongoDb;
 using FirstNet.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -28,12 +28,12 @@ public static class DependencyInjection
                 services.AddDbContext<FirstNetDbContext>(options => options.UseSqlite(sqliteConnection));
                 services.AddScoped<IUserRepository, SqliteUserRepository>();
                 break;
-            case "DocumentDb":
-                var connection = configuration.GetConnectionString("DocumentDb");
+            case "MongoDb":
+                var connection = configuration.GetConnectionString("MongoDb");
                 if (string.IsNullOrWhiteSpace(connection))
-                    throw new InvalidOperationException("Configurá ConnectionStrings:DocumentDb para usar DocumentDb.");
-                var settings = new DocumentDbOptions();
-                configuration.GetSection("Persistence:DocumentDb").Bind(settings);
+                    throw new InvalidOperationException("Configurá ConnectionStrings:MongoDb para usar MongoDb.");
+                var settings = new MongoDbOptions();
+                configuration.GetSection("Persistence:MongoDb").Bind(settings);
                 settings.Validate();
                 // Una instancia del cliente administra el pool de conexiones de la aplicación.
                 services.AddSingleton(settings);
@@ -46,11 +46,11 @@ public static class DependencyInjection
                 });
                 services.AddSingleton(sp => sp.GetRequiredService<IMongoClient>()
                     .GetDatabase(settings.DatabaseName).GetCollection<UserDocument>(settings.CollectionName));
-                services.AddScoped<IUserRepository, DocumentDbUserRepository>();
-                services.AddScoped<DocumentDbInitializer>();
+                services.AddScoped<IUserRepository, MongoDbUserRepository>();
+                services.AddScoped<MongoDbInitializer>();
                 break;
             default:
-                throw new InvalidOperationException($"Proveedor desconocido: {provider}. Usá InMemory, Sqlite o DocumentDb.");
+                throw new InvalidOperationException($"Proveedor desconocido: {provider}. Usá InMemory, Sqlite o MongoDb.");
         }
         return services;
     }
@@ -62,17 +62,17 @@ public static class DependencyInjection
         if (provider == "InMemory") return;
         var migrate = configuration.GetValue<bool>("Persistence:ApplyMigrations");
         var seedDemo = configuration.GetValue<bool>("Persistence:SeedDemoUser");
-        var initialize = provider == "DocumentDb" && configuration.GetValue<bool>("Persistence:DocumentDb:InitializeDatabase");
-        if (provider == "DocumentDb" && migrate)
-            throw new InvalidOperationException("ApplyMigrations solo corresponde a Sqlite; DocumentDb usa InitializeDatabase.");
+        var initialize = provider == "MongoDb" && configuration.GetValue<bool>("Persistence:MongoDb:InitializeDatabase");
+        if (provider == "MongoDb" && migrate)
+            throw new InvalidOperationException("ApplyMigrations solo corresponde a Sqlite; MongoDb usa InitializeDatabase.");
         if (!isDevelopment && (migrate || seedDemo || initialize))
             throw new InvalidOperationException("La inicialización automática y el usuario demo solo están habilitados en Development.");
         if (!migrate && !seedDemo && !initialize) return;
 
         await using var scope = services.CreateAsyncScope();
-        if (provider == "DocumentDb")
+        if (provider == "MongoDb")
         {
-            await scope.ServiceProvider.GetRequiredService<DocumentDbInitializer>().InitializeAsync(seedDemo, cancellationToken);
+            await scope.ServiceProvider.GetRequiredService<MongoDbInitializer>().InitializeAsync(seedDemo, cancellationToken);
             return;
         }
         var db = scope.ServiceProvider.GetRequiredService<FirstNetDbContext>();

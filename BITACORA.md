@@ -20,10 +20,11 @@
 - [ ] Implementar el chat sobre el material con búsqueda de fragmentos (RAG), fuentes y aviso cuando falte información.
 - [ ] Definir permisos, límites de uso e historial del chat y probar la calidad de sus respuestas.
 - [ ] Definir el contenido y los nombres definitivos de Link 2 y Link 3.
-- [ ] Revisar el nombre DocumentDb del adaptador para Atlas.
 - [ ] Agregar pruebas automatizadas del frontend.
 
 ## Done
+
+- [x] ~~Renombrar la carpeta a Repository y el adaptador a MongoDb; actualizar configuración, pruebas y documentación y verificar Atlas.~~ — Done · 14/12/2026
 
 - [x] ~~Crear el usuario alumno con rol Alumno en memoria, SQLite y Atlas.~~ — Done · 14/12/2026
 - [x] ~~Verificar inicio y cierre de sesión de admin y alumno contra Atlas.~~ — Done · 14/12/2026
