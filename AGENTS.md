@@ -15,8 +15,8 @@ persistencia ni HTTP. API compone las implementaciones por inyección de depende
 
 Las implementaciones de usuarios van en FirstNet.Infrastructure/repository
 (repository en minúscula), cada una en su propia carpeta: InMemory, Sqlite y
-DocumentDb. El proveedor predeterminado sigue siendo InMemory. DocumentDb significa
-Azure DocumentDB compatible con MongoDB; no Cosmos DB NoSQL ni Amazon DocumentDB.
+MongoDb. El proveedor predeterminado sigue siendo InMemory. MongoDb usa
+MongoDB.Driver y se conecta a MongoDB Atlas o a un servidor MongoDB.
 No guardar cadenas de conexión ni secretos reales en archivos versionados.
 Usar hashes con sal para contraseñas y no reemplazar usuarios existentes al sembrar.
 
@@ -43,8 +43,7 @@ dotnet test FirstNet.slnx --configuration Release --no-build.
 Desde frontend: npm ci y npm run build.
 Desde la raíz: node --test .github/scripts/*.test.mjs.
 Los tests Mongo usan FIRSTNET_TEST_MONGODB y una base temporal por test.
-La CI levanta MongoDB 8.0; esto no sustituye probar un cluster real de Azure
-DocumentDB. Sin esa variable se omiten explícitamente esas integraciones locales.
+La CI levanta MongoDB 8.0; la conexión real a Atlas se verifica por separado. Sin esa variable se omiten explícitamente esas integraciones locales.
 
 ## Decisiones de alcance
 
@@ -57,7 +56,7 @@ Mantener actualizada esta memoria y los README cuando cambien estas decisiones.
 
 El usuario eligió MongoDB Atlas Free como primer destino, con frontend y API
 locales. En feature/atlas-local, appsettings.Development.json selecciona el
-adaptador DocumentDb (MongoDB.Driver), inicializa FirstNet/Users y siembra admin
+adaptador MongoDb (MongoDB.Driver), inicializa FirstNet/Users y siembra admin
 solo en Development. La conexión real se conserva temporalmente en ese archivo local para la demo,
 excluido de Git mediante .gitignore. Se versiona solo un ejemplo sin credenciales.
 El usuario indicó que cambiará la contraseña posteriormente. Pendiente retirar
@@ -124,3 +123,11 @@ existentes. Se comprobaron login, sesión y logout de admin y alumno contra Atla
 Los permisos específicos por rol siguen pendientes; hoy ambos acceden a la
 pantalla autenticada. El usuario autorizó publicar esta implementación y hacer merge a develop cuando
 la CI esté en verde; la autorización es puntual para esta entrega.
+
+## Nombre del adaptador MongoDb
+
+El adaptador, las clases, los namespaces y las claves de configuración usan
+MongoDb. Configurar Persistence:Provider=MongoDb, Persistence:MongoDb y
+ConnectionStrings:MongoDb. La configuración local ignorada también fue migrada
+sin cambiar la conexión, la base ni los usuarios. El usuario pidió commit y PR
+para este renombrado, sin autorizar el merge de esta entrega.

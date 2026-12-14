@@ -3,7 +3,7 @@ using FirstNet.Application.Ports;
 using FirstNet.Domain;
 using FirstNet.Infrastructure;
 using FirstNet.Infrastructure.Repository;
-using FirstNet.Infrastructure.Repository.DocumentDb;
+using FirstNet.Infrastructure.Repository.MongoDb;
 using FirstNet.Infrastructure.Repository.InMemory;
 using FirstNet.Infrastructure.Security;
 using Microsoft.Extensions.Configuration;
@@ -15,7 +15,7 @@ using Moq;
 using Xunit;
 namespace FirstNet.UnitTests;
 
-public sealed class DocumentDbUserRepositoryTests
+public sealed class MongoDbUserRepositoryTests
 {
     [Fact]
     public async Task Maps_document_to_domain_and_binds_username_as_a_literal()
@@ -31,7 +31,7 @@ public sealed class DocumentDbUserRepositoryTests
             .Callback<FilterDefinition<UserDocument>, FindOptions<UserDocument, UserDocument>, CancellationToken>((f,o,t) => { filter=f; options=o; forwarded=t; })
             .ReturnsAsync(Cursor(UserDocument.FromDomain(user)).Object);
         var username = "admin' OR 1=1";
-        var result = await new DocumentDbUserRepository(collection.Object).FindByUsernameAsync(username, cts.Token);
+        var result = await new MongoDbUserRepository(collection.Object).FindByUsernameAsync(username, cts.Token);
         Assert.Equal(user, result);
         var rendered = filter!.Render(new RenderArgs<UserDocument>(BsonSerializer.SerializerRegistry.GetSerializer<UserDocument>(), BsonSerializer.SerializerRegistry));
         Assert.Equal(new BsonDocument("username", username), rendered);
@@ -43,21 +43,21 @@ public sealed class DocumentDbUserRepositoryTests
     [Fact]
     public async Task Unknown_user_returns_null()
     {
-        Assert.Null(await new DocumentDbUserRepository(Collection().Object).FindByUsernameAsync("unknown"));
+        Assert.Null(await new MongoDbUserRepository(Collection().Object).FindByUsernameAsync("unknown"));
     }
 
     [Fact]
     public async Task Duplicate_users_are_not_silently_accepted()
     {
         var doc = UserDocument.FromDomain(DemoUser.Create(new AspNetPasswordService()));
-        await Assert.ThrowsAsync<InvalidOperationException>(() => new DocumentDbUserRepository(Collection(doc, doc).Object).FindByUsernameAsync("admin"));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => new MongoDbUserRepository(Collection(doc, doc).Object).FindByUsernameAsync("admin"));
     }
 
     [Fact]
     public async Task Cancellation_does_not_query_the_collection()
     {
         var collection = Collection();
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new DocumentDbUserRepository(collection.Object).FindByUsernameAsync("admin", new CancellationToken(true)));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new MongoDbUserRepository(collection.Object).FindByUsernameAsync("admin", new CancellationToken(true)));
         collection.VerifyNoOtherCalls();
     }
 
@@ -83,9 +83,9 @@ public sealed class DocumentDbUserRepositoryTests
     }
 
     [Fact]
-    public void DocumentDb_requires_an_explicit_connection_string()
+    public void MongoDb_requires_an_explicit_connection_string()
     {
-        Assert.Throws<InvalidOperationException>(() => new ServiceCollection().AddFirstNetInfrastructure(Config(new() { ["Persistence:Provider"]="DocumentDb" })));
+        Assert.Throws<InvalidOperationException>(() => new ServiceCollection().AddFirstNetInfrastructure(Config(new() { ["Persistence:Provider"]="MongoDb" })));
     }
 
     [Theory]
@@ -96,23 +96,23 @@ public sealed class DocumentDbUserRepositoryTests
     {
         Assert.Throws<InvalidOperationException>(() => new ServiceCollection().AddFirstNetInfrastructure(Config(new()
         {
-            ["Persistence:Provider"]="DocumentDb", ["ConnectionStrings:DocumentDb"]="mongodb://localhost:27017",
-            ["Persistence:DocumentDb:"+key]=value
+            ["Persistence:Provider"]="MongoDb", ["ConnectionStrings:MongoDb"]="mongodb://localhost:27017",
+            ["Persistence:MongoDb:"+key]=value
         })));
     }
 
     [Fact]
-    public async Task Production_does_not_initialize_or_seed_documentdb()
+    public async Task Production_does_not_initialize_or_seed_mongodb()
     {
-        var config=Config(new() { ["Persistence:Provider"]="DocumentDb", ["Persistence:SeedDemoUser"]="true" });
+        var config=Config(new() { ["Persistence:Provider"]="MongoDb", ["Persistence:SeedDemoUser"]="true" });
         await using var provider=new ServiceCollection().BuildServiceProvider();
         await Assert.ThrowsAsync<InvalidOperationException>(() => provider.InitializeFirstNetDatabaseAsync(config, false));
     }
 
     [Fact]
-    public async Task DocumentDb_does_not_use_sqlite_migrations()
+    public async Task MongoDb_does_not_use_sqlite_migrations()
     {
-        var config=Config(new() { ["Persistence:Provider"]="DocumentDb", ["Persistence:ApplyMigrations"]="true" });
+        var config=Config(new() { ["Persistence:Provider"]="MongoDb", ["Persistence:ApplyMigrations"]="true" });
         await using var provider=new ServiceCollection().BuildServiceProvider();
         await Assert.ThrowsAsync<InvalidOperationException>(() => provider.InitializeFirstNetDatabaseAsync(config, true));
     }

@@ -1,10 +1,10 @@
 using FirstNet.Application.Ports;
 using FirstNet.Domain;
 using MongoDB.Driver;
-namespace FirstNet.Infrastructure.Repository.DocumentDb;
+namespace FirstNet.Infrastructure.Repository.MongoDb;
 
-// Azure DocumentDB (compatibilidad MongoDB), no Cosmos DB NoSQL ni Amazon DocumentDB.
-public sealed class DocumentDbUserRepository(IMongoCollection<UserDocument> users) : IUserRepository
+// Adaptador MongoDB con soporte para MongoDB Atlas.
+public sealed class MongoDbUserRepository(IMongoCollection<UserDocument> users) : IUserRepository
 {
     public async Task<User?> FindByUsernameAsync(string username, CancellationToken cancellationToken = default)
     {

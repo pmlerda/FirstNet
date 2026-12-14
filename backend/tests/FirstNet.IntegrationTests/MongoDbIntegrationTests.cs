@@ -2,7 +2,7 @@ using FirstNet.Application.Authentication;
 using FirstNet.Application.Ports;
 using FirstNet.Infrastructure;
 using FirstNet.Infrastructure.Repository;
-using FirstNet.Infrastructure.Repository.DocumentDb;
+using FirstNet.Infrastructure.Repository.MongoDb;
 using FirstNet.Infrastructure.Security;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -10,8 +10,8 @@ using MongoDB.Driver;
 using Xunit;
 namespace FirstNet.IntegrationTests;
 
-// MongoDB real en CI verifica el protocolo usado por Azure DocumentDB.
-// No equivale a una prueba contra un cluster real de Azure.
+// MongoDB real en CI verifica persistencia e inicialización.
+// La conectividad con Atlas se comprueba por separado.
 public sealed class MongoFactAttribute : FactAttribute
 {
     public MongoFactAttribute()
@@ -21,13 +21,13 @@ public sealed class MongoFactAttribute : FactAttribute
     }
 }
 
-public sealed class DocumentDbIntegrationTests : IAsyncLifetime
+public sealed class MongoDbIntegrationTests : IAsyncLifetime
 {
     private readonly IMongoClient client = new MongoClient(Environment.GetEnvironmentVariable("FIRSTNET_TEST_MONGODB") ?? "mongodb://localhost:27017");
     private readonly string databaseName = "firstnet_tests_"+Guid.NewGuid().ToString("N");
     private readonly AspNetPasswordService passwords = new();
     private IMongoCollection<UserDocument> Users => client.GetDatabase(databaseName).GetCollection<UserDocument>("Users");
-    public async Task InitializeAsync() => await new DocumentDbInitializer(Users,passwords).InitializeAsync(false);
+    public async Task InitializeAsync() => await new MongoDbInitializer(Users,passwords).InitializeAsync(false);
     public async Task DisposeAsync() { await client.DropDatabaseAsync(databaseName); client.Dispose(); }
 
     [MongoFact]
@@ -35,14 +35,14 @@ public sealed class DocumentDbIntegrationTests : IAsyncLifetime
     {
         var user=DemoUser.Create(passwords);
         await Users.InsertOneAsync(UserDocument.FromDomain(user));
-        Assert.Equal(user,await new DocumentDbUserRepository(Users).FindByUsernameAsync("admin"));
+        Assert.Equal(user,await new MongoDbUserRepository(Users).FindByUsernameAsync("admin"));
     }
 
     [MongoFact]
     public async Task Lookup_is_case_sensitive_and_does_not_interpret_query_text()
     {
         await Users.InsertOneAsync(UserDocument.FromDomain(DemoUser.Create(passwords)));
-        var repository=new DocumentDbUserRepository(Users);
+        var repository=new MongoDbUserRepository(Users);
         Assert.Null(await repository.FindByUsernameAsync("Admin"));
         Assert.Null(await repository.FindByUsernameAsync("unknown"));
         Assert.Null(await repository.FindByUsernameAsync("{ '$ne': null }"));
@@ -60,25 +60,25 @@ public sealed class DocumentDbIntegrationTests : IAsyncLifetime
     [MongoFact]
     public async Task Demo_seed_is_idempotent_and_does_not_change_an_existing_password()
     {
-        var initializer=new DocumentDbInitializer(Users,passwords);
+        var initializer=new MongoDbInitializer(Users,passwords);
         await initializer.InitializeAsync(true);
-        var admin=(await new DocumentDbUserRepository(Users).FindByUsernameAsync("admin"))!;
-        var student=(await new DocumentDbUserRepository(Users).FindByUsernameAsync("alumno"))!;
+        var admin=(await new MongoDbUserRepository(Users).FindByUsernameAsync("admin"))!;
+        var student=(await new MongoDbUserRepository(Users).FindByUsernameAsync("alumno"))!;
         var studentHash=passwords.Hash(student,"student-changed");
         await Users.UpdateOneAsync(u => u.Username=="alumno",Builders<UserDocument>.Update.Set(u=>u.PasswordHash,studentHash));
         var changedHash=passwords.Hash(admin,"changed");
         await Users.UpdateOneAsync(u => u.Username=="admin",Builders<UserDocument>.Update.Set(u=>u.PasswordHash,changedHash));
         await initializer.InitializeAsync(true);
         Assert.Equal(2,await Users.CountDocumentsAsync(Builders<UserDocument>.Filter.Empty));
-        Assert.Equal(changedHash,(await new DocumentDbUserRepository(Users).FindByUsernameAsync("admin"))!.PasswordHash);
-        Assert.Equal(studentHash,(await new DocumentDbUserRepository(Users).FindByUsernameAsync("alumno"))!.PasswordHash);
+        Assert.Equal(changedHash,(await new MongoDbUserRepository(Users).FindByUsernameAsync("admin"))!.PasswordHash);
+        Assert.Equal(studentHash,(await new MongoDbUserRepository(Users).FindByUsernameAsync("alumno"))!.PasswordHash);
     }
 
     [MongoFact]
-    public async Task Authentication_works_with_documentdb_repository()
+    public async Task Authentication_works_with_mongodb_repository()
     {
-        await new DocumentDbInitializer(Users,passwords).InitializeAsync(true);
-        var authenticate=new AuthenticateUser(new DocumentDbUserRepository(Users),passwords);
+        await new MongoDbInitializer(Users,passwords).InitializeAsync(true);
+        var authenticate=new AuthenticateUser(new MongoDbUserRepository(Users),passwords);
         Assert.Equal(AuthenticationStatus.Success,(await authenticate.ExecuteAsync("admin","admin")).Status);
         Assert.Equal(AuthenticationStatus.InvalidCredentials,(await authenticate.ExecuteAsync("admin","wrong")).Status);
         var student=await authenticate.ExecuteAsync("alumno","2k6");
@@ -88,12 +88,12 @@ public sealed class DocumentDbIntegrationTests : IAsyncLifetime
     }
 
     [MongoFact]
-    public async Task Configured_provider_initializes_and_resolves_the_documentdb_adapter()
+    public async Task Configured_provider_initializes_and_resolves_the_mongodb_adapter()
     {
         var config=new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string,string?>
         {
-            ["Persistence:Provider"]="DocumentDb", ["ConnectionStrings:DocumentDb"]=Environment.GetEnvironmentVariable("FIRSTNET_TEST_MONGODB"),
-            ["Persistence:DocumentDb:DatabaseName"]=databaseName, ["Persistence:SeedDemoUser"]="true"
+            ["Persistence:Provider"]="MongoDb", ["ConnectionStrings:MongoDb"]=Environment.GetEnvironmentVariable("FIRSTNET_TEST_MONGODB"),
+            ["Persistence:MongoDb:DatabaseName"]=databaseName, ["Persistence:SeedDemoUser"]="true"
         }).Build();
         var services=new ServiceCollection();
         services.AddFirstNetInfrastructure(config);
@@ -101,7 +101,7 @@ public sealed class DocumentDbIntegrationTests : IAsyncLifetime
         await provider.InitializeFirstNetDatabaseAsync(config,true);
         await using var scope=provider.CreateAsyncScope();
         var repository=scope.ServiceProvider.GetRequiredService<IUserRepository>();
-        Assert.IsType<DocumentDbUserRepository>(repository);
+        Assert.IsType<MongoDbUserRepository>(repository);
         Assert.NotNull(await repository.FindByUsernameAsync("admin"));
     }
 }
