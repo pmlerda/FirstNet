@@ -4,7 +4,7 @@
 
 Trabajo práctico UTN para aprender .NET y desarrollo web. Comunicarse en español
 con explicaciones sencillas. Stack actual: ASP.NET Core 11, C#, React 19 con
-TypeScript y Vite. Usuario demo admin/admin; credenciales solo de demostración.
+TypeScript y Vite. Usuarios demo admin/admin (Administrador) y alumno (Alumno); contraseña demo de alumno indicada en README.
 
 ## Arquitectura acordada
 
@@ -27,7 +27,7 @@ estables. Git Flow completo: feature/* desde develop y PR a develop;
 release/X.Y.Z desde develop y PRs a main y develop; hotfix/X.Y.Z desde main y PRs
 a main y develop, o a una release activa. Conservar merge commits. No hacer pushes
 directos a develop/main. Ver CONTRIBUTING.md para el procedimiento de versiones.
-Las próximas PR hacia develop requieren revisión y aprobación explícita de Pablo
+Las próximas PR hacia develop y main requieren revisión y aprobación explícita de Pablo
 (pmlerda). No habilitar auto-merge ni fusionar una PR por el solo hecho de publicarla
 o de que la CI pase. Esperar su autorización para el merge y CI verde.
 
@@ -88,10 +88,10 @@ debe comenzar revisando la bitácora. No registrar secretos.
 
 ## Próximos objetivos acordados
 
-Ver BITACORA.md: cambiar contraseña de admin de la aplicación; crear invitado con
-contraseña inicial invitado para la demo; publicar en hosting gratuito priorizando
+Ver BITACORA.md: cambiar contraseña de admin de la aplicación; crear alumno con
+contraseña inicial de demostración (ver README); publicar en hosting gratuito priorizando
 sin tarjeta; integrar publicación y consumo con un broker gratuito (RabbitMQ u otro
-por elegir); proteger develop contra borrado, force push y push directo, exigir CI
+por elegir); proteger develop y main contra borrado, force push y push directo, exigir CI
 y aprobación personal de Pablo y deshabilitar auto-merge. Son pendientes, no una
 orden de ejecutar todos ahora. No se modificaron todavía las reglas de GitHub.
 
@@ -103,3 +103,24 @@ ni contratar un modelo o proveedor. Evaluar alternativas gratuitas/locales y un
 prototipo RAG que recupere material relevante, cite sus fuentes y reconozca cuando
 no haya información suficiente. Respetar la arquitectura hexagonal y no enviar
 material a un proveedor externo ni publicar documentos por solo planificarlo.
+
+## Protección de ramas: revisión del 14/12/2026
+
+El usuario pidió activar protecciones en develop y main. GitHub confirma que el
+repositorio sigue privado, auto-merge está deshabilitado y los rulesets devuelven
+403: se necesita GitHub Pro o hacerlo público. La elección de visibilidad/plan
+está pendiente del usuario; no se cambiaron estas opciones ni se activaron reglas.
+Reglas previstas: PR obligatoria, CI verde, aprobación de Pablo, invalidación de
+aprobaciones ante cambios, bloqueo de borrado y force push y sin bypass.
+Resolver el caso de las PR propias, que no admiten autoaprobación, antes de exigir
+una revisión que bloquee el trabajo del único administrador.
+
+## Cuenta alumno: 14/12/2026
+
+El usuario corrigió el nombre solicitado: alumno, no guest ni invitado. La cuenta
+usa rol Alumno y contraseña de demostración indicada en README. Se crea en memoria
+y, con SeedDemoUser, en SQLite y MongoDB; la inicialización no modifica cuentas
+existentes. Se comprobaron login, sesión y logout de admin y alumno contra Atlas.
+Los permisos específicos por rol siguen pendientes; hoy ambos acceden a la
+pantalla autenticada. El usuario autorizó publicar esta implementación y hacer merge a develop cuando
+la CI esté en verde; la autorización es puntual para esta entrega.

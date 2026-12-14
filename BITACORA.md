@@ -3,8 +3,7 @@
 ## Pendientes
 
 - [ ] Cambiar la contraseña de admin de la aplicación.
-- [ ] Crear el usuario invitado con contraseña invitado y definir sus permisos.
-- [ ] Verificar el acceso y cierre de sesión de ambos usuarios.
+- [ ] Definir y aplicar los permisos específicos del rol Alumno en la API.
 - [ ] Cambiar la contraseña de conexión a Atlas, pasarla a User Secrets y comprobar la conexión.
 - [ ] Elegir un hosting gratuito, preferentemente sin tarjeta.
 - [ ] Publicar la aplicación con HTTPS y Atlas para acceder desde la web.
@@ -12,8 +11,8 @@
 - [ ] Elegir un broker gratuito: RabbitMQ u otra alternativa.
 - [ ] Implementar y probar la publicación y el consumo de mensajes, respetando la arquitectura hexagonal.
 - [ ] Resolver el plan o la visibilidad del repositorio para habilitar las protecciones de ramas.
-- [ ] Proteger develop contra borrado, force push y push directo; exigir PR y CI verde.
-- [ ] Exigir la aprobación de Pablo antes del merge, invalidarla ante nuevos cambios y deshabilitar auto-merge y bypass.
+- [ ] Proteger develop y main contra borrado, force push y push directo; exigir PR y CI verde.
+- [ ] Exigir la aprobación de Pablo para PR a develop y main, invalidarla ante nuevos cambios y evitar bypass.
 - [ ] Definir cómo revisar las PR creadas por Pablo y los permisos de los alumnos.
 - [ ] Preparar una guía para que los alumnos contribuyan en GitHub.
 - [ ] Definir el material de la cátedra y cómo cargarlo y actualizarlo para el chat.
@@ -25,6 +24,11 @@
 - [ ] Agregar pruebas automatizadas del frontend.
 
 ## Done
+
+- [x] ~~Crear el usuario alumno con rol Alumno en memoria, SQLite y Atlas.~~ — Done · 14/12/2026
+- [x] ~~Verificar inicio y cierre de sesión de admin y alumno contra Atlas.~~ — Done · 14/12/2026
+
+- [x] ~~Verificar que el auto-merge del repositorio esté deshabilitado.~~ — Done · 14/12/2026
 
 - [x] ~~Conectar el backend local con MongoDB Atlas Free y verificar el login.~~ — Done · 13/12/2026
 - [x] ~~Actualizar el login con los textos de la Cátedra Análisis de Sistemas.~~ — Done · 13/12/2026

@@ -12,14 +12,17 @@ public sealed class DocumentDbInitializer(IMongoCollection<UserDocument> users, 
         await users.Indexes.CreateOneAsync(index, cancellationToken: cancellationToken);
         if (!seedDemoUser) return;
 
-        var demo = UserDocument.FromDomain(DemoUser.Create(passwords));
-        var update = Builders<UserDocument>.Update
-            .SetOnInsert(user => user.Id, demo.Id)
-            .SetOnInsert(user => user.Username, demo.Username)
-            .SetOnInsert(user => user.PasswordHash, demo.PasswordHash)
-            .SetOnInsert(user => user.Role, demo.Role);
-        // Upsert atómico: no reemplaza ni cambia la contraseña de un admin existente.
-        await users.UpdateOneAsync(Builders<UserDocument>.Filter.Eq(user => user.Username, "admin"), update,
-            new UpdateOptions { IsUpsert = true, Collation = new Collation("simple") }, cancellationToken);
+        foreach (var user in DemoUser.CreateAll(passwords))
+        {
+            var demo = UserDocument.FromDomain(user);
+            var update = Builders<UserDocument>.Update
+                .SetOnInsert(user => user.Id, demo.Id)
+                .SetOnInsert(user => user.Username, demo.Username)
+                .SetOnInsert(user => user.PasswordHash, demo.PasswordHash)
+                .SetOnInsert(user => user.Role, demo.Role);
+            // No modifica la contraseña ni el rol de usuarios existentes.
+            await users.UpdateOneAsync(Builders<UserDocument>.Filter.Eq(user => user.Username, demo.Username), update,
+                new UpdateOptions { IsUpsert = true, Collation = new Collation("simple") }, cancellationToken);
+        }
     }
 }

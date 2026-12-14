@@ -14,16 +14,19 @@ namespace FirstNet.IntegrationTests;
 
 public sealed class PersistenceTests
 {
-    [Fact]
-    public async Task In_memory_demo_uses_a_hash_and_exact_username()
+    [Theory]
+    [InlineData("admin", "admin", "Administrador")]
+    [InlineData("alumno", "2k6", "Alumno")]
+    public async Task In_memory_demo_uses_a_hash_and_exact_username(string username, string password, string role)
     {
         var passwords = new AspNetPasswordService();
         var repo = new InMemoryUserRepository(passwords);
-        var user = (await repo.FindByUsernameAsync("admin"))!;
-        Assert.NotEqual("admin", user.PasswordHash);
-        Assert.True(passwords.Verify(user, "admin"));
+        var user = (await repo.FindByUsernameAsync(username))!;
+        Assert.NotEqual(username, user.PasswordHash);
+        Assert.Equal(role, user.Role);
+        Assert.True(passwords.Verify(user, password));
         Assert.False(passwords.Verify(user, "wrong"));
-        Assert.Null(await repo.FindByUsernameAsync("Admin"));
+        Assert.Null(await repo.FindByUsernameAsync(username.ToUpperInvariant()));
         Assert.Null(await repo.FindByUsernameAsync("unknown"));
     }
 
@@ -114,8 +117,23 @@ public sealed class PersistenceTests
         await provider.InitializeFirstNetDatabaseAsync(configuration, true);
         await using var scope = provider.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<FirstNetDbContext>();
-        Assert.Equal(1, await db.Users.CountAsync());
-        Assert.True(new AspNetPasswordService().Verify((await db.Users.SingleAsync()).ToDomain(), "admin"));
+        Assert.Equal(2, await db.Users.CountAsync());
+        var passwords = new AspNetPasswordService();
+        var repository = new SqliteUserRepository(db);
+        foreach (var (username, password, role) in new[] { ("admin", "admin", "Administrador"), ("alumno", "2k6", "Alumno") })
+        {
+            var result = await new AuthenticateUser(repository, passwords).ExecuteAsync(username, password);
+            Assert.Equal(AuthenticationStatus.Success, result.Status);
+            Assert.Equal(role, result.User!.Role);
+        }
+        var student = await db.Users.SingleAsync(user => user.Username == "alumno");
+        var changedHash = passwords.Hash(student.ToDomain(), "changed");
+        student.PasswordHash = changedHash;
+        await db.SaveChangesAsync();
+        await provider.InitializeFirstNetDatabaseAsync(configuration, true);
+        db.ChangeTracker.Clear();
+        Assert.Equal(changedHash, (await db.Users.SingleAsync(user => user.Username == "alumno")).PasswordHash);
+        Assert.Equal(2, await db.Users.CountAsync());
     }
 
     private static IConfiguration Config(Dictionary<string, string?> values) =>

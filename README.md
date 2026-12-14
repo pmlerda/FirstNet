@@ -37,7 +37,8 @@ npm ci
 npm run dev
 ```
 
-Abrí http://localhost:5173. Usuario: `admin`. Contraseña: `admin`.
+Abrí http://localhost:5173. Cuentas demo: `admin/admin` (Administrador) y
+`alumno/2k6` (Alumno). Los permisos específicos del alumno están pendientes.
 Mantené ambas terminales abiertas. Para detener cada servidor: Control + C.
 `npm ci` solo es necesario en la primera ejecución o al cambiar las dependencias.
 
@@ -119,8 +120,8 @@ muestra por la de tu clúster. El archivo real está excluido de Git; nunca lo s
 Como alternativa recomendada, guardá la conexión en .NET User Secrets.
 
 En Atlas necesitás un usuario de base de datos y permitir tu IP actual.
-El ejemplo selecciona DocumentDb y habilita la creación del índice único y el
-usuario demo en `FirstNet/Users` solo al ejecutar en Development. No reemplaza
+El ejemplo selecciona DocumentDb y habilita la creación del índice único y los
+usuarios demo admin y alumno en `FirstNet/Users` solo al ejecutar en Development. No reemplaza
 un usuario existente. La contraseña del usuario de Atlas es diferente de la
 credencial de login de la aplicación. Sin configuración local, sigue usándose
 el repositorio en memoria. Las pruebas de CI no usan Atlas ni sus credenciales.
