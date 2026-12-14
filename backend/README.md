@@ -99,7 +99,7 @@ de integración contra ese motor. No se simula DbSet ni se usa el proveedor EF I
 
 ```text
 FirstNet.Infrastructure/
-├── repository/
+├── Repository/
 │   ├── DemoUser.cs
 │   ├── InMemory/InMemoryUserRepository.cs
 │   ├── Sqlite/

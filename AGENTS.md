@@ -13,8 +13,8 @@ FirstNet.Infrastructure y FirstNet.Api. Los puertos, incluido IUserRepository,
 pertenecen a Application. Domain y Application no dependen de frameworks de
 persistencia ni HTTP. API compone las implementaciones por inyección de dependencias.
 
-Las implementaciones de usuarios van en FirstNet.Infrastructure/repository
-(repository en minúscula), cada una en su propia carpeta: InMemory, Sqlite y
+Las implementaciones de usuarios van en FirstNet.Infrastructure/Repository
+(Repository con R mayúscula), cada una en su propia carpeta: InMemory, Sqlite y
 MongoDb. El proveedor predeterminado sigue siendo InMemory. MongoDb usa
 MongoDB.Driver y se conecta a MongoDB Atlas o a un servidor MongoDB.
 No guardar cadenas de conexión ni secretos reales en archivos versionados.
@@ -126,8 +126,9 @@ la CI esté en verde; la autorización es puntual para esta entrega.
 
 ## Nombre del adaptador MongoDb
 
-El adaptador, las clases, los namespaces y las claves de configuración usan
-MongoDb. Configurar Persistence:Provider=MongoDb, Persistence:MongoDb y
+La carpeta contenedora se llama Repository, con R mayúscula, por indicación
+actual del usuario. El adaptador, las clases, los namespaces y las claves de
+configuración usan MongoDb. Configurar Persistence:Provider=MongoDb, Persistence:MongoDb y
 ConnectionStrings:MongoDb. La configuración local ignorada también fue migrada
 sin cambiar la conexión, la base ni los usuarios. El usuario pidió commit y PR
 para este renombrado, sin autorizar el merge de esta entrega.

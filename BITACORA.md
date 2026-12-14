@@ -24,7 +24,7 @@
 
 ## Done
 
-- [x] ~~Renombrar el adaptador a MongoDb en código, configuración, pruebas y documentación; verificar Atlas.~~ — Done · 14/12/2026
+- [x] ~~Renombrar la carpeta a Repository y el adaptador a MongoDb; actualizar configuración, pruebas y documentación y verificar Atlas.~~ — Done · 14/12/2026
 
 - [x] ~~Crear el usuario alumno con rol Alumno en memoria, SQLite y Atlas.~~ — Done · 14/12/2026
 - [x] ~~Verificar inicio y cierre de sesión de admin y alumno contra Atlas.~~ — Done · 14/12/2026
