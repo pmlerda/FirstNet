@@ -132,7 +132,7 @@ o variables de entorno, usar estos nombres. La base y los usuarios no cambian.
 
 ## Demo de mensajería (Link 2)
 
-Después del login, Menú → Link 2 permite publicar un mensaje y ver cuándo lo consume el
+Después del login, Home → Link 2 permite publicar un mensaje y ver cuándo lo consume el
 backend. React llama a la API; solo .NET se conecta al broker. Nunca se envía la
 conexión de CloudAMQP al navegador.
 
@@ -140,7 +140,7 @@ La mensajería está deshabilitada por defecto. Para habilitarla localmente,
 configurar `Messaging:Enabled=true`, `Messaging:RabbitMq:QueueName=firstnet.demo.messages`
 y `ConnectionStrings:RabbitMq` con la URL AMQPS del broker. Usar User Secrets o el
 archivo local ignorado `appsettings.Development.json`, nunca archivos versionados.
-Reiniciar el backend y abrir Menú → Link 2 en http://localhost:5173.
+Reiniciar el backend y abrir Home → Link 2 en http://localhost:5173.
 
 La API publica mensajes persistentes con confirmación de RabbitMQ. Un consumidor
 en segundo plano los procesa y confirma. Los inválidos o que fallan después de un
@@ -159,8 +159,8 @@ sesión y devuelve solo los mensajes consumidos del usuario autenticado.
 
 ## Navegación de la cátedra
 
-El sitio muestra Análisis de Sistemas 2k6. Home es el acceso directo a la portada;
-Menú contiene Link 2 (demo de mensajería) y Link 3 (sección de ejemplo). Para sumar
+El sitio muestra Análisis de Sistemas 2k6. Home despliega el menú con Inicio (portada), Link 2 (demo de mensajería),
+Link 3 (sección de ejemplo) y Cerrar sesión. El saludo queda al extremo derecho. Para sumar
 opciones al desplegable, editar `navigationItems` en `frontend/src/Navigation.tsx`
 y agregar el contenido correspondiente en App. La navegación mantiene la sección
 al actualizar y permite usar atrás/adelante del navegador.
