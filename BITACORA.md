@@ -5,11 +5,10 @@
 - [ ] Cambiar la contraseña de admin de la aplicación.
 - [ ] Definir y aplicar los permisos específicos del rol Alumno en la API.
 - [ ] Cambiar la contraseña de conexión a Atlas, pasarla a User Secrets y comprobar la conexión.
+- [ ] Cambiar la credencial compartida de CloudAMQP y pasar la conexión a User Secrets.
 - [ ] Elegir un hosting gratuito, preferentemente sin tarjeta.
 - [ ] Publicar la aplicación con HTTPS y Atlas para acceder desde la web.
 - [ ] Automatizar el despliegue con la CI y el flujo de versiones.
-- [ ] Elegir un broker gratuito: RabbitMQ u otra alternativa.
-- [ ] Implementar y probar la publicación y el consumo de mensajes, respetando la arquitectura hexagonal.
 - [ ] Resolver el plan o la visibilidad del repositorio para habilitar las protecciones de ramas.
 - [ ] Proteger develop y main contra borrado, force push y push directo; exigir PR y CI verde.
 - [ ] Exigir la aprobación de Pablo para PR a develop y main, invalidarla ante nuevos cambios y evitar bypass.
@@ -19,10 +18,16 @@
 - [ ] Investigar un modelo de IA y dónde ejecutarlo, priorizando opciones gratuitas.
 - [ ] Implementar el chat sobre el material con búsqueda de fragmentos (RAG), fuentes y aviso cuando falte información.
 - [ ] Definir permisos, límites de uso e historial del chat y probar la calidad de sus respuestas.
-- [ ] Definir el contenido y los nombres definitivos de Link 2 y Link 3.
+- [ ] Definir el nombre definitivo de Link 2 y el contenido y nombre de Link 3.
 - [ ] Agregar pruebas automatizadas del frontend.
 
 ## Done
+
+- [x] ~~Agregar 2k6 al nombre visible de la cátedra.~~ — Done · 15/12/2026
+- [x] ~~Dejar Home como acceso directo y agrupar los demás enlaces en un menú desplegable extensible.~~ — Done · 15/12/2026
+
+- [x] ~~Elegir CloudAMQP y comprobar la conexión AMQPS con el broker gratuito.~~ — Done · 15/12/2026
+- [x] ~~Implementar y probar publicación y consumo con RabbitMQ, arquitectura hexagonal y demo en Link 2.~~ — Done · 15/12/2026
 
 - [x] ~~Renombrar la carpeta a Repository y el adaptador a MongoDb; actualizar configuración, pruebas y documentación y verificar Atlas.~~ — Done · 14/12/2026
 

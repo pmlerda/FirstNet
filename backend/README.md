@@ -172,3 +172,26 @@ Solo se crean/eliminan bases con prefijo firstnet_tests_ y GUID aleatorio. No us
 credenciales de producción. MongoDB verifica el protocolo, consultas e índices;
 la conexión con Atlas se comprueba por separado mediante el arranque y el login
 de la aplicación local. No ejecutar estas pruebas sobre la base de la demo.
+
+## Mensajería hexagonal
+
+`Application/Messaging/PublishDemoMessage` valida texto de 1 a 1000 caracteres y
+publica a través de `Application/Ports/IMessagePublisher`. `IMessageInbox` permite
+consultar la recepción sin depender de RabbitMQ. La implementación está en
+`Infrastructure/Messaging/RabbitMq` y el consumidor es un BackgroundService.
+`MessageEndpoints` en API compone las operaciones HTTP con autenticación y CSRF.
+
+La conexión compartida usa AMQPS para brokers remotos y recuperación automática;
+cada publicación abre un canal propio con confirmaciones. El consumidor utiliza
+prefetch 10 y ack manual después de registrar el mensaje. La cola principal y su
+cola `.failed` son durables. Una falla de procesamiento permite una redelivery;
+si vuelve a fallar, el mensaje pasa a `.failed`. El contenido inválido va directo
+a esa cola. Un corte entre procesamiento y ack puede causar redelivery: la bandeja
+suprime duplicados por ID mientras estén entre sus últimas 100 entradas, pero no
+es una solución de idempotencia persistente para producción.
+
+Prueba real opcional: configurar `FIRSTNET_TEST_RABBITMQ` fuera del repositorio y
+ejecutar `dotnet test FirstNet.slnx`. La prueba crea dos colas con nombre único
+`firstnet_tests_GUID` y elimina solamente esas dos al finalizar. Comprueba
+confirmaciones, consumo, privacidad de la bandeja, redelivery e invalidación JSON.
+La CI inicia su propio RabbitMQ: no necesita credenciales de CloudAMQP.

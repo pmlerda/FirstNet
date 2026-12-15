@@ -47,9 +47,10 @@ La CI levanta MongoDB 8.0; la conexión real a Atlas se verifica por separado. S
 
 ## Decisiones de alcance
 
-Las conversaciones sobre AWS, Azure, hosting y brokers fueron exploratorias.
-No se autorizaron cuentas, recursos cloud ni despliegues. No crear recursos cloud
-por implementar un adaptador. Service Bus y otros brokers no están implementados.
+Las conversaciones sobre AWS, Azure y hosting fueron exploratorias; no se
+autorizaron despliegues. Atlas y CloudAMQP fueron creados por el usuario y sus
+conexiones se usan en desarrollo local. No crear recursos cloud adicionales por
+implementar un adaptador. Service Bus no está implementado.
 Mantener actualizada esta memoria y los README cuando cambien estas decisiones.
 
 ## Prueba local con Atlas
@@ -67,11 +68,11 @@ respondieron HTTP 200. API local: http://localhost:5080.
 
 ## Pantalla autenticada
 
-Después del login se muestra una pantalla principal con menú Link 1, Link 2,
-Link 3 y Cerrar sesión. Link 1 invita a colaborar en el GitHub del proyecto;
+Después del login se muestra Home como acceso directo y un menú desplegable
+con Link 2 y Link 3, más Cerrar sesión. Home invita a colaborar en el GitHub del proyecto;
 el repositorio sigue privado, por eso se aclara pedir acceso a la cátedra.
-Link 2 y Link 3 son secciones de ejemplo. El login muestra Cátedra Análisis de
-Sistemas; se retiraron la marca FirstNet y las credenciales demo visibles.
+Link 2 contiene la demo de mensajería; Link 3 sigue como sección de ejemplo. El login muestra Cátedra Análisis de
+Sistemas 2k6; se retiraron la marca FirstNet y las credenciales demo visibles.
 La PR #3 fue publicada y fusionada a develop con CI verde por autorización puntual
 del usuario. Esa autorización ya se completó y no se extiende a futuras PR.
 Conservar la configuración real de Atlas solo en local.
@@ -132,3 +133,37 @@ configuración usan MongoDb. Configurar Persistence:Provider=MongoDb, Persistenc
 ConnectionStrings:MongoDb. La configuración local ignorada también fue migrada
 sin cambiar la conexión, la base ni los usuarios. El usuario pidió commit y PR
 para este renombrado, sin autorizar el merge de esta entrega.
+
+## Mensajería: 15/12/2026
+
+Integración local con CloudAMQP mediante RabbitMQ.Client 7.3.1 (AMQP 0-9-1).
+Puertos IMessagePublisher/IMessageInbox y caso de uso PublishDemoMessage en
+Application; adaptadores, conexión y consumidor en Infrastructure/Messaging.
+Activar Messaging:Enabled y ConnectionStrings:RabbitMq; la conexión real vive
+solo en appsettings.Development.json ignorado. Fuera de localhost exigir AMQPS.
+La configuración versionada desactiva mensajería por defecto.
+Link 2 publica y muestra los mensajes consumidos del usuario actual. Endpoints
+/api/messages/ (POST, sesión y CSRF) y /api/messages/received (GET, sesión).
+Remitente tomado del usuario autenticado, nunca del cuerpo. Cola durable,
+publicaciones persistentes con confirmación, ack manual y cola .failed para
+mensajes inválidos o que fallan después de un reintento. El consumidor reintenta
+la conexión sin bloquear la API ni registrar la URI privada.
+Bandeja de demo: últimos 100 mensajes en memoria, deduplicación por ID mientras
+permanezcan allí, por usuario. Se vacía al reiniciar; no equivale a procesamiento
+exactamente una vez ni a historial persistente. Diseñada para una instancia local.
+Pruebas: 37 unitarias, 8 integraciones sin servicios y 1 integración real con
+CloudAMQP aprobadas. Las 6 integraciones Mongo requieren servidor local/CI.
+La prueba Rabbit usa FIRSTNET_TEST_RABBITMQ y colas temporales firstnet_tests_GUID;
+solo elimina esas colas. CI configurada con RabbitMQ temporal y MongoDB, sin claves
+cloud. Compilación frontend y recorrido real en navegador verificados. Actualizar
+BITACORA.md en formato breve. El usuario pidió publicar una PR con la demo y los ajustes de navegación.
+No está autorizado el merge de esta entrega.
+
+## Navegación: 15/12/2026
+
+Nombre visible de la cátedra: Análisis de Sistemas 2k6, en login, cabecera y título
+de la pestaña. Home es el acceso directo a la portada. Los demás enlaces viven en
+el desplegable Menú, definido en frontend/src/Navigation.tsx. Para agregar opciones,
+extender navigationItems. El desplegable cierra al elegir un enlace, pulsar Escape,
+clic afuera o perder el foco; Escape devuelve el foco al botón. Mantener Home
+fuera del desplegable. La navegación respeta las URLs hash y atrás/adelante.
