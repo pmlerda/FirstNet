@@ -96,7 +96,7 @@ También verifica que las PR sigan Git Flow.
 - Frontend: instala las dependencias con npm ci, verifica TypeScript y compila React.
 
 Ambos trabajos se ejecutan en paralelo con .NET 11 y Node.js 26. Los tests de
-integración usan SQLite temporal y un MongoDB temporal que la CI inicia automáticamente;
+integración usan SQLite temporal, un RabbitMQ temporal y un MongoDB temporal que la CI inicia automáticamente;
 no necesitan una cuenta cloud ni credenciales reales.
 El frontend todavía no tiene una suite de tests automatizados; su comprobación
 actual es la validación de tipos y la compilación. Los resultados se ven en Actions.
@@ -129,3 +129,38 @@ el repositorio en memoria. Las pruebas de CI no usan Atlas ni sus credenciales.
 El proveedor usa `Persistence:Provider=MongoDb`, la sección `Persistence:MongoDb`
 y la conexión `ConnectionStrings:MongoDb`. Al actualizar una configuración propia
 o variables de entorno, usar estos nombres. La base y los usuarios no cambian.
+
+## Demo de mensajería (Link 2)
+
+Después del login, Home → Link 2 permite publicar un mensaje y ver cuándo lo consume el
+backend. React llama a la API; solo .NET se conecta al broker. Nunca se envía la
+conexión de CloudAMQP al navegador.
+
+La mensajería está deshabilitada por defecto. Para habilitarla localmente,
+configurar `Messaging:Enabled=true`, `Messaging:RabbitMq:QueueName=firstnet.demo.messages`
+y `ConnectionStrings:RabbitMq` con la URL AMQPS del broker. Usar User Secrets o el
+archivo local ignorado `appsettings.Development.json`, nunca archivos versionados.
+Reiniciar el backend y abrir Home → Link 2 en http://localhost:5173.
+
+La API publica mensajes persistentes con confirmación de RabbitMQ. Un consumidor
+en segundo plano los procesa y confirma. Los inválidos o que fallan después de un
+reintento van a `firstnet.demo.messages.failed`. Si el broker falla, publicar
+responde 503 y el consumidor reintenta la conexión. No se envía nada silenciosamente
+a una implementación en memoria.
+
+La bandeja guarda los últimos 100 mensajes en memoria, filtrados por el usuario
+actual. Se vacía al reiniciar la API y se actualiza cada tres segundos al abrir
+Link 2. Es una demostración para una instancia local; todavía no hay historial
+persistente ni garantías de procesamiento exactamente una vez.
+
+API: `POST /api/messages/` con JSON `{ "text": "Hola" }` requiere sesión y token
+CSRF; devuelve 202 cuando el broker confirma. `GET /api/messages/received` requiere
+sesión y devuelve solo los mensajes consumidos del usuario autenticado.
+
+## Navegación de la cátedra
+
+El sitio muestra Análisis de Sistemas 2k6. Home despliega el menú con Inicio (portada), Link 2 (demo de mensajería),
+Link 3 (sección de ejemplo) y Cerrar sesión. El saludo queda al extremo derecho. Para sumar
+opciones al desplegable, editar `navigationItems` en `frontend/src/Navigation.tsx`
+y agregar el contenido correspondiente en App. La navegación mantiene la sección
+al actualizar y permite usar atrás/adelante del navegador.

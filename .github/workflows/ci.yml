@@ -42,6 +42,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     services:
+      rabbitmq:
+        image: rabbitmq:4-alpine
+        ports:
+          - 5672:5672
+        env:
+          RABBITMQ_DEFAULT_USER: firstnet
+          RABBITMQ_DEFAULT_PASS: firstnet_ci
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
       mongodb:
         image: mongo:8.0
         ports:
@@ -55,6 +67,7 @@ jobs:
       run:
         working-directory: backend
     env:
+      FIRSTNET_TEST_RABBITMQ: 'amqp://firstnet:firstnet_ci@localhost:5672/'
       FIRSTNET_TEST_MONGODB: 'mongodb://localhost:27017/?serverSelectionTimeoutMS=5000'
       DOTNET_NOLOGO: 'true'
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'

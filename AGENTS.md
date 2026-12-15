@@ -47,9 +47,10 @@ La CI levanta MongoDB 8.0; la conexión real a Atlas se verifica por separado. S
 
 ## Decisiones de alcance
 
-Las conversaciones sobre AWS, Azure, hosting y brokers fueron exploratorias.
-No se autorizaron cuentas, recursos cloud ni despliegues. No crear recursos cloud
-por implementar un adaptador. Service Bus y otros brokers no están implementados.
+Las conversaciones sobre AWS, Azure y hosting fueron exploratorias; no se
+autorizaron despliegues. Atlas y CloudAMQP fueron creados por el usuario y sus
+conexiones se usan en desarrollo local. No crear recursos cloud adicionales por
+implementar un adaptador. Service Bus no está implementado.
 Mantener actualizada esta memoria y los README cuando cambien estas decisiones.
 
 ## Prueba local con Atlas
@@ -67,14 +68,16 @@ respondieron HTTP 200. API local: http://localhost:5080.
 
 ## Pantalla autenticada
 
-Después del login se muestra una pantalla principal con menú Link 1, Link 2,
-Link 3 y Cerrar sesión. Link 1 invita a colaborar en el GitHub del proyecto;
-el repositorio sigue privado, por eso se aclara pedir acceso a la cátedra.
-Link 2 y Link 3 son secciones de ejemplo. El login muestra Cátedra Análisis de
-Sistemas; se retiraron la marca FirstNet y las credenciales demo visibles.
-La PR #3 fue publicada y fusionada a develop con CI verde por autorización puntual
-del usuario. Esa autorización ya se completó y no se extiende a futuras PR.
-Conservar la configuración real de Atlas solo en local.
+El sitio muestra Análisis de Sistemas 2k6 en login, cabecera y pestaña, y Trabajo
+práctico integrador 2k6 en ambos pies. Home es el botón del desplegable con ícono
+de hamburguesa y fondo claro permanente. Contiene Inicio (portada), Link 2, Link 3
+y Cerrar sesión. El saludo Hola, usuario queda fuera del menú, al extremo derecho.
+Inicio presenta el desafío anual del TPI: casos de uso, plantillas, prototipos y
+diagramas de clases, y aporte colaborativo de funcionalidades en la entrega final.
+El proyecto concreto todavía se definirá. Guía para contribuir con IA es un botón
+deshabilitado con la indicación Próximamente hasta elaborar el instructivo. El
+usuario pidió quitar el botón Ver el proyecto en GitHub y la nota de acceso.
+Link 2 contiene la demo RabbitMQ; Link 3 sigue como sección de ejemplo.
 
 ## Bitácora de trabajo
 
@@ -130,5 +133,47 @@ La carpeta contenedora se llama Repository, con R mayúscula, por indicación
 actual del usuario. El adaptador, las clases, los namespaces y las claves de
 configuración usan MongoDb. Configurar Persistence:Provider=MongoDb, Persistence:MongoDb y
 ConnectionStrings:MongoDb. La configuración local ignorada también fue migrada
-sin cambiar la conexión, la base ni los usuarios. El usuario pidió commit y PR
-para este renombrado, sin autorizar el merge de esta entrega.
+sin cambiar la conexión, la base ni los usuarios. El renombrado fue publicado y fusionado en la PR #6 con CI verde por
+autorización expresa del usuario.
+
+## Mensajería: 15/12/2026
+
+Integración local con CloudAMQP mediante RabbitMQ.Client 7.3.1 (AMQP 0-9-1).
+Puertos IMessagePublisher/IMessageInbox y caso de uso PublishDemoMessage en
+Application; adaptadores, conexión y consumidor en Infrastructure/Messaging.
+Activar Messaging:Enabled y ConnectionStrings:RabbitMq; la conexión real vive
+solo en appsettings.Development.json ignorado. Fuera de localhost exigir AMQPS.
+La configuración versionada desactiva mensajería por defecto.
+Link 2 publica y muestra los mensajes consumidos del usuario actual. Endpoints
+/api/messages/ (POST, sesión y CSRF) y /api/messages/received (GET, sesión).
+Remitente tomado del usuario autenticado, nunca del cuerpo. Cola durable,
+publicaciones persistentes con confirmación, ack manual y cola .failed para
+mensajes inválidos o que fallan después de un reintento. El consumidor reintenta
+la conexión sin bloquear la API ni registrar la URI privada.
+Bandeja de demo: últimos 100 mensajes en memoria, deduplicación por ID mientras
+permanezcan allí, por usuario. Se vacía al reiniciar; no equivale a procesamiento
+exactamente una vez ni a historial persistente. Diseñada para una instancia local.
+Pruebas: 37 unitarias, 8 integraciones sin servicios y 1 integración real con
+CloudAMQP aprobadas. Las 6 integraciones Mongo requieren servidor local/CI.
+La prueba Rabbit usa FIRSTNET_TEST_RABBITMQ y colas temporales firstnet_tests_GUID;
+solo elimina esas colas. CI configurada con RabbitMQ temporal y MongoDB, sin claves
+cloud. Compilación frontend y recorrido real en navegador verificados. Actualizar
+BITACORA.md en formato breve. La demo y los ajustes de navegación se entregan en la PR #7, cuyo merge fue
+autorizado expresamente con la condición de CI verde.
+
+## Navegación: 15/12/2026
+
+El desplegable está en frontend/src/Navigation.tsx. Para agregar opciones, extender
+navigationItems y el contenido de App. Home abre el menú y la opción Inicio vuelve
+a la portada. El menú cierra al elegir un enlace, pulsar Escape, clic afuera o
+perder el foco; Escape devuelve el foco al botón. La navegación usa URLs hash y
+respeta atrás/adelante. El saludo permanece al extremo derecho de la cabecera.
+
+## Entrega PR #7
+
+El usuario terminó de pasar ajustes y autorizó subirlos a la PR #7 y hacer merge
+a develop únicamente si la CI queda en verde. Esta autorización es puntual para
+esta entrega y reemplaza la espera anterior mientras se ajustaba la pantalla.
+Mantener la regla general de no crear merges futuros sin autorización explícita.
+La bitácora refleja Done con fecha 15/12/2026 para las tareas realmente verificadas;
+la guía con IA, los permisos por rol, los secretos y el despliegue siguen pendientes.

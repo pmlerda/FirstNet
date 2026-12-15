@@ -2,6 +2,12 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { currentUser, login, logout } from './api'
 import type { User } from './api'
+import MessagesPanel from './MessagesPanel'
+import Navigation, { navigationItems } from './Navigation'
+
+function sectionFromHash() {
+  return navigationItems.find(item => window.location.hash === `#link-${item.id}`)?.id ?? 1
+}
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null)
@@ -11,7 +17,7 @@ export default function App() {
   const [password, setPassword] = useState('')
   const [visible, setVisible] = useState(false)
   const [error, setError] = useState('')
-  const [section, setSection] = useState(1)
+  const [section, setSection] = useState(sectionFromHash)
 
   useEffect(() => {
     let active = true
@@ -20,6 +26,17 @@ export default function App() {
       .finally(() => { if (active) setChecking(false) })
     return () => { active = false }
   }, [])
+
+  useEffect(() => {
+    const updateSection = () => setSection(sectionFromHash())
+    window.addEventListener('hashchange', updateSection)
+    return () => window.removeEventListener('hashchange', updateSection)
+  }, [])
+
+  function navigate(destination: number) {
+    setSection(destination)
+    window.location.hash = destination === 1 ? 'home' : `link-${destination}`
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -39,45 +56,46 @@ export default function App() {
       setUsername('')
       setPassword('')
       setVisible(false)
-      setSection(1)
+      navigate(1)
     } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo cerrar sesión.') }
     finally { setBusy(false) }
   }
 
   if (!checking && user) return <div className="dashboard">
     <header className="dashboard-header">
-      <a className="campus-name" href="#inicio" onClick={() => setSection(1)}>Cátedra <span>Análisis de Sistemas</span></a>
-      <nav className="dashboard-nav" aria-label="Menú principal">
-        {[1, 2, 3].map(number => <a key={number} href={`#link-${number}`} aria-current={section === number ? 'page' : undefined} onClick={() => setSection(number)}>Link {number}</a>)}
-        <button onClick={signOut} disabled={busy}>{busy ? 'Cerrando sesión…' : 'Cerrar sesión'} <span aria-hidden="true">↗</span></button>
-      </nav>
+      <a className="campus-name" href="#home" onClick={event => { event.preventDefault(); navigate(1) }}>Cátedra <span>Análisis de Sistemas 2k6</span></a>
+      <Navigation section={section} onNavigate={navigate} onSignOut={signOut} signingOut={busy} username={user.username} />
     </header>
-    <main className="dashboard-main" id={`link-${section}`}>
-      <div className="dashboard-greeting"><span className="eyebrow">NUESTRO ESPACIO DE APRENDIZAJE</span><p>Hola, {user.username}.</p></div>
+    <main className="dashboard-main" id="main-content">
+      <div className="dashboard-greeting"><span className="eyebrow">NUESTRO ESPACIO DE APRENDIZAJE</span></div>
       {error && <p className="error" role="alert">{error}</p>}
       {section === 1 ? <section className="collaboration" aria-labelledby="collaboration-title">
-        <span className="eyebrow">APRENDEMOS EN COMUNIDAD</span>
-        <h1 id="collaboration-title">Tu próxima idea puede ser<br /><em>nuestro próximo proyecto.</em></h1>
-        <p>Aprender también es compartir. Sumate al proyecto en GitHub: proponé una idea, contá qué podemos mejorar o animate a aportar código. Cada contribución nos ayuda a crecer juntos.</p>
-        <a className="github-link" href="https://github.com/pmlerda/FirstNet" target="_blank" rel="noopener noreferrer">Colaborar en GitHub <span aria-hidden="true">↗</span></a>
-        <p className="repository-note">Si todavía no tenés acceso al repositorio, pedíselo a la cátedra.</p>
-      </section> : <section className="section-placeholder" aria-labelledby="section-title">
+        <span className="eyebrow">TRABAJO PRÁCTICO INTEGRADOR · 2K6</span>
+        <h1 id="collaboration-title">Del análisis a un proyecto<br /><em>que construimos juntos.</em></h1>
+        <p>Durante el año desarrollaremos el <strong>Trabajo Práctico Integrador de Análisis de Sistemas 2K6</strong>. A partir de un proyecto que iremos definiendo, trabajaremos en sus casos de uso, plantillas, prototipos y diagramas de clases para transformar una necesidad en una propuesta de solución.</p>
+        <p>Como desafío de la entrega final, buscaremos llevar parte de ese análisis al código: cada equipo podrá proponer e implementar una funcionalidad y contribuir a este proyecto de forma colaborativa mediante GitHub.</p>
+        <p>También contaremos con una guía para trabajar con agentes de inteligencia artificial: cómo preparar una propuesta, desarrollar una funcionalidad basada en el análisis realizado y presentar una <em>pull request</em> para su revisión e integración.</p>
+        <p className="collaboration-motto">Analizar, construir y compartir: cada aporte será parte del aprendizaje de todos.</p>
+        <div className="collaboration-actions">
+          <div className="guide-preview"><button className="guide-link" type="button" disabled aria-describedby="guide-availability">Guía para contribuir con IA</button><span id="guide-availability">Próximamente</span></div>
+        </div>
+      </section> : section === 2 ? <MessagesPanel key={user.username} /> : <section className="section-placeholder" aria-labelledby="section-title">
         <span className="eyebrow">ESPACIO PARA CONSTRUIR</span>
         <h1 id="section-title">Link {section}</h1>
         <p>Esta sección está lista para sumar las próximas actividades de la cátedra.</p>
       </section>}
     </main>
-    <footer className="dashboard-footer"><span>UTN · Trabajo práctico integrador</span><span>Aprender haciendo. Crecer compartiendo.</span></footer>
+    <footer className="dashboard-footer"><span>UTN · Trabajo práctico integrador 2k6</span><span>Aprender haciendo. Crecer compartiendo.</span></footer>
   </div>
 
   return <main className="layout">
     <section className="story" aria-label="Presentación del proyecto">
       <div className="story-content">
-        <h1>Cátedra<br />Análisis de<br /><em>Sistemas.</em></h1>
+        <h1>Cátedra<br />Análisis de<br /><em>Sistemas 2k6.</em></h1>
         <p>Un espacio para aprender, construir<br className="desktop" /> y transformar ideas en proyectos.</p>
         <div className="orbit" aria-hidden="true"><span /><span /><span /></div>
       </div>
-      <footer><span>UTN · Trabajo práctico integrador</span><span>01 / Acceso</span></footer>
+      <footer><span>UTN · Trabajo práctico integrador 2k6</span><span>01 / Acceso</span></footer>
     </section>
 
     <section className="access" aria-label="Acceso a la cuenta">
