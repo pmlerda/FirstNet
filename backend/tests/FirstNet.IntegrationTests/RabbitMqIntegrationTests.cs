@@ -1,6 +1,6 @@
+using FirstNet.Infrastructure.Repository.InMemory;
 using System.Text;
 using FirstNet.Application.Messaging;
-using FirstNet.Infrastructure.Messaging;
 using FirstNet.Infrastructure.Messaging.RabbitMq;
 using Microsoft.Extensions.Logging.Abstractions;
 using RabbitMQ.Client;
@@ -24,7 +24,7 @@ public sealed class RabbitMqIntegrationTests
         var url = Environment.GetEnvironmentVariable("FIRSTNET_TEST_RABBITMQ")!;
         var options = new RabbitMqOptions { QueueName = "firstnet_tests_" + Guid.NewGuid().ToString("N") };
         await using var connection = new RabbitMqConnection(url);
-        var inbox = new InMemoryMessageInbox();
+        var inbox = new InMemoryMessageRepository();
         using var consumer = new RabbitMqConsumer(connection, options, inbox, NullLogger<RabbitMqConsumer>.Instance);
         var broker = await connection.GetAsync(CancellationToken.None);
         await using var inspection = await broker.CreateChannelAsync();

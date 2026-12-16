@@ -120,11 +120,12 @@ muestra por la de tu clúster. El archivo real está excluido de Git; nunca lo s
 Como alternativa recomendada, guardá la conexión en .NET User Secrets.
 
 En Atlas necesitás un usuario de base de datos y permitir tu IP actual.
-El ejemplo selecciona MongoDb y habilita la creación del índice único y los
-usuarios demo admin y alumno en `FirstNet/Users` solo al ejecutar en Development. No reemplaza
-un usuario existente. La contraseña del usuario de Atlas es diferente de la
-credencial de login de la aplicación. Sin configuración local, sigue usándose
-el repositorio en memoria. Las pruebas de CI no usan Atlas ni sus credenciales.
+El ejemplo selecciona MongoDb sin inicializar el esquema ni crear usuarios.
+La base FirstNet/Users debe contener las cuentas que se usarán para el login.
+La contraseña del usuario de Atlas es diferente de la credencial de la aplicación.
+Solo el repositorio InMemory prepara automáticamente admin/admin y alumno/2k6.
+Sin configuración local, sigue usándose ese repositorio en memoria.
+Las pruebas de CI no usan Atlas ni sus credenciales.
 
 El proveedor usa `Persistence:Provider=MongoDb`, la sección `Persistence:MongoDb`
 y la conexión `ConnectionStrings:MongoDb`. Al actualizar una configuración propia

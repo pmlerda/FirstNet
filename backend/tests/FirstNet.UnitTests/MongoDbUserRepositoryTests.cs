@@ -2,10 +2,8 @@ using FirstNet.Application.Authentication;
 using FirstNet.Application.Ports;
 using FirstNet.Domain;
 using FirstNet.Infrastructure;
-using FirstNet.Infrastructure.Repository;
 using FirstNet.Infrastructure.Repository.MongoDb;
 using FirstNet.Infrastructure.Repository.InMemory;
-using FirstNet.Infrastructure.Security;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Bson;
@@ -20,7 +18,7 @@ public sealed class MongoDbUserRepositoryTests
     [Fact]
     public async Task Maps_document_to_domain_and_binds_username_as_a_literal()
     {
-        var user = DemoUser.Create(new AspNetPasswordService());
+        var user = CreateTestUser();
         var collection = Collection(UserDocument.FromDomain(user));
         using var cts = new CancellationTokenSource();
         FilterDefinition<UserDocument>? filter = null;
@@ -49,7 +47,7 @@ public sealed class MongoDbUserRepositoryTests
     [Fact]
     public async Task Duplicate_users_are_not_silently_accepted()
     {
-        var doc = UserDocument.FromDomain(DemoUser.Create(new AspNetPasswordService()));
+        var doc = UserDocument.FromDomain(CreateTestUser());
         await Assert.ThrowsAsync<InvalidOperationException>(() => new MongoDbUserRepository(Collection(doc, doc).Object).FindByUsernameAsync("admin"));
     }
 
@@ -64,7 +62,7 @@ public sealed class MongoDbUserRepositoryTests
     [Fact]
     public void Bson_schema_roundtrips_guid_and_hash_without_a_plaintext_password()
     {
-        var user = DemoUser.Create(new AspNetPasswordService());
+        var user = CreateTestUser();
         var bson = UserDocument.FromDomain(user).ToBsonDocument();
         Assert.Equal(user.Id.ToString("D"), bson["_id"].AsString);
         Assert.Equal(user.PasswordHash, bson["passwordHash"].AsString);
@@ -102,9 +100,9 @@ public sealed class MongoDbUserRepositoryTests
     }
 
     [Fact]
-    public async Task Production_does_not_initialize_or_seed_mongodb()
+    public async Task Production_does_not_initialize_mongodb_schema()
     {
-        var config=Config(new() { ["Persistence:Provider"]="MongoDb", ["Persistence:SeedDemoUser"]="true" });
+        var config=Config(new() { ["Persistence:Provider"]="MongoDb", ["Persistence:MongoDb:InitializeDatabase"]="true" });
         await using var provider=new ServiceCollection().BuildServiceProvider();
         await Assert.ThrowsAsync<InvalidOperationException>(() => provider.InitializeFirstNetDatabaseAsync(config, false));
     }
@@ -116,6 +114,20 @@ public sealed class MongoDbUserRepositoryTests
         await using var provider=new ServiceCollection().BuildServiceProvider();
         await Assert.ThrowsAsync<InvalidOperationException>(() => provider.InitializeFirstNetDatabaseAsync(config, true));
     }
+
+    [Theory]
+    [InlineData("MongoDb")]
+    [InlineData("Sqlite")]
+    public async Task Legacy_seed_flag_does_not_touch_persistent_storage(string storage)
+    {
+        var config = Config(new() { ["Persistence:Provider"] = storage, ["Persistence:SeedDemoUser"] = "true" });
+        await using var provider = new ServiceCollection().BuildServiceProvider();
+        // Si intentara resolver un repositorio o sembrar datos, este contenedor vacío fallaría.
+        await provider.InitializeFirstNetDatabaseAsync(config, true);
+        await provider.InitializeFirstNetDatabaseAsync(config, false);
+    }
+
+    private static User CreateTestUser() => new(Guid.NewGuid(), "admin", "hash-de-prueba", "Administrador");
 
     private static IConfiguration Config(Dictionary<string,string?> values) => new ConfigurationBuilder().AddInMemoryCollection(values).Build();
     private static Mock<IAsyncCursor<UserDocument>> Cursor(params UserDocument[] documents)

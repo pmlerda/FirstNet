@@ -1,7 +1,6 @@
 using FirstNet.Api.Endpoints;
 using FirstNet.Application.Authentication;
 using FirstNet.Infrastructure;
-using FirstNet.Infrastructure.Messaging;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
@@ -9,7 +8,6 @@ using Microsoft.AspNetCore.DataProtection;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddScoped<IAuthenticateUser, AuthenticateUser>();
 builder.Services.AddFirstNetInfrastructure(builder.Configuration);
-builder.Services.AddFirstNetMessaging(builder.Configuration);
 
 // Las claves viven en memoria: reiniciar la API cierra las sesiones de esta demo.
 builder.Services.AddDataProtection().UseEphemeralDataProtectionProvider();

@@ -8,10 +8,10 @@ public static class MessageEndpoints
     public static void MapMessageEndpoints(this WebApplication app)
     {
         var messages = app.MapGroup("/api/messages").RequireAuthorization();
-        messages.MapGet("/received", (HttpContext context, IMessageInbox inbox) =>
-            Results.Ok(inbox.ReadReceivedFor(context.User.Identity!.Name!)));
-        messages.MapGet("/sent", (HttpContext context, IMessageInbox inbox) =>
-            Results.Ok(inbox.ReadSentFor(context.User.Identity!.Name!)));
+        messages.MapGet("/received", (HttpContext context, IMessageRepository messageRepository) =>
+            Results.Ok(messageRepository.ReadReceivedFor(context.User.Identity!.Name!)));
+        messages.MapGet("/sent", (HttpContext context, IMessageRepository messageRepository) =>
+            Results.Ok(messageRepository.ReadSentFor(context.User.Identity!.Name!)));
         messages.MapPost("/", async (MessageRequest request, HttpContext context, IAntiforgery antiforgery,
             PublishDemoMessage publish, CancellationToken cancellationToken) =>
         {
