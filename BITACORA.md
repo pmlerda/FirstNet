@@ -2,27 +2,45 @@
 
 ## Pendientes
 
+### Repositorio y GitHub
+
+- [ ] Resolver el plan o la visibilidad del repositorio para habilitar las protecciones de ramas.
+- [ ] Proteger develop y main contra borrado, force push y push directo; exigir PR y CI verde.
+- [ ] Exigir la aprobación de Pablo para PR a develop y main, invalidarla ante nuevos cambios y evitar bypass.
+- [ ] Definir cómo revisar las PR creadas por Pablo y los permisos de los alumnos.
+
+### Funcionalidades de la aplicación
+
+- [ ] 16/12/2026 — Agregar una campanita antes del saludo, en la cabecera derecha, para avisar y consultar los mensajes recibidos.
 - [ ] Cambiar la contraseña de admin de la aplicación.
 - [ ] Definir y aplicar los permisos específicos del rol Alumno en la API.
+- [ ] Agregar pruebas automatizadas del frontend.
+
+### Infraestructura y despliegue
+
 - [ ] Cambiar la contraseña de conexión a Atlas, pasarla a User Secrets y comprobar la conexión.
 - [ ] Cambiar la credencial compartida de CloudAMQP y pasar la conexión a User Secrets.
 - [ ] Elegir un hosting gratuito, preferentemente sin tarjeta.
 - [ ] Publicar la aplicación con HTTPS y Atlas para acceder desde la web.
 - [ ] Automatizar el despliegue con la CI y el flujo de versiones.
-- [ ] Resolver el plan o la visibilidad del repositorio para habilitar las protecciones de ramas.
-- [ ] Proteger develop y main contra borrado, force push y push directo; exigir PR y CI verde.
-- [ ] Exigir la aprobación de Pablo para PR a develop y main, invalidarla ante nuevos cambios y evitar bypass.
-- [ ] Definir cómo revisar las PR creadas por Pablo y los permisos de los alumnos.
+
+### Inteligencia artificial
+
+- [ ] **Objetivo principal:** usar la aplicación como laboratorio de arquitectura de IA: partir de la experiencia de Pablo como ingeniero de software y usuario habitual de IA para diseñar y construir soluciones que otras personas usen. Realizar pruebas de concepto en 2 a 3 semanas y preparar una postulación. Definir el marco conceptual y el plan en la próxima conversación.
 - [ ] Preparar y habilitar la Guía para contribuir con IA: propuesta, funcionalidad y pull request en GitHub.
 - [ ] Definir el material de la cátedra y cómo cargarlo y actualizarlo para el chat.
 - [ ] Investigar un modelo de IA y dónde ejecutarlo, priorizando opciones gratuitas.
 - [ ] Implementar el chat sobre el material con búsqueda de fragmentos (RAG), fuentes y aviso cuando falte información.
 - [ ] Definir permisos, límites de uso e historial del chat y probar la calidad de sus respuestas.
-- [ ] Definir el nombre definitivo de Link 2 y el contenido y nombre de Link 3.
-- [ ] Agregar pruebas automatizadas del frontend.
 
 ## Done
 
+- [x] ~~Mostrar la guía como enlace con la etiqueta Próximamente al lado, usando el mismo estilo que el asistente.~~ — Done · 16/12/2026
+- [x] ~~Armar la página Asistente de la cátedra con formato de chat, campo de consulta y envío deshabilitado; sin funciones de IA.~~ — Done · 16/12/2026
+- [x] ~~Enviar mensajes a todos los demás usuarios, excluyendo al remitente, mediante el broker y almacenamiento en memoria.~~ — Done · 16/12/2026
+- [x] ~~Mostrar Enviados y Recibidos en dos columnas y un formulario de envío con el estilo del chat y botón compacto de flecha.~~ — Done · 16/12/2026
+- [x] ~~Simplificar Mensajes: quitar encabezados de aprendizaje y referencias técnicas; mostrar Publicar mensaje a todos los usuarios.~~ — Done · 16/12/2026
+- [x] ~~Nombrar las secciones Nuestro propósito (inicio), Mensajes y Asistente de la cátedra; anunciar el asistente como próximamente.~~ — Done · 16/12/2026
 - [x] ~~Quitar el botón Ver el proyecto en GitHub y la nota de acceso de Inicio.~~ — Done · 15/12/2026
 - [x] ~~Presentar en Inicio el desafío anual del TPI 2K6 y anunciar la Guía para contribuir con IA.~~ — Done · 15/12/2026
 - [x] ~~Agregar 2k6 al nombre visible de la cátedra y al texto Trabajo práctico integrador.~~ — Done · 15/12/2026

@@ -47,3 +47,7 @@ export async function publishMessage(text: string): Promise<DemoMessage> {
 export async function receivedMessages(signal?: AbortSignal): Promise<ReceivedMessage[]> {
   return (await request('/messages/received', { signal })).json()
 }
+
+export async function sentMessages(signal?: AbortSignal): Promise<ReceivedMessage[]> {
+  return (await request('/messages/sent', { signal })).json()
+}

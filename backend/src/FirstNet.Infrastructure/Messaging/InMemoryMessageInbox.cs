@@ -18,9 +18,15 @@ public sealed class InMemoryMessageInbox : IMessageInbox
         }
     }
 
-    public IReadOnlyList<ReceivedMessage> ReadFor(string sender)
+    public IReadOnlyList<ReceivedMessage> ReadSentFor(string username)
     {
         lock (gate)
-            return messages.Where(item => string.Equals(item.Message.Sender, sender, StringComparison.Ordinal)).Reverse().ToArray();
+            return messages.Where(item => string.Equals(item.Message.Sender, username, StringComparison.Ordinal)).Reverse().ToArray();
+    }
+
+    public IReadOnlyList<ReceivedMessage> ReadReceivedFor(string username)
+    {
+        lock (gate)
+            return messages.Where(item => !string.Equals(item.Message.Sender, username, StringComparison.Ordinal)).Reverse().ToArray();
     }
 }

@@ -49,15 +49,22 @@ public sealed class MessagingTests
     }
 
     [Fact]
-    public void Inbox_is_private_bounded_and_deduplicates_redelivery()
+    public void Inbox_separates_sent_from_received_and_broadcasts_without_duplicates()
     {
         var inbox = new InMemoryMessageInbox();
         var first = new DemoMessage(Guid.NewGuid(), "Hola", "alumno", DateTimeOffset.UtcNow);
         inbox.Add(first); inbox.Add(first);
-        Assert.Single(inbox.ReadFor("alumno"));
-        Assert.Empty(inbox.ReadFor("admin"));
+        Assert.Single(inbox.ReadSentFor("alumno"));
+        Assert.Empty(inbox.ReadSentFor("admin"));
+        Assert.Empty(inbox.ReadReceivedFor("alumno"));
+        Assert.Single(inbox.ReadReceivedFor("admin"));
+        Assert.Single(inbox.ReadReceivedFor("otro-alumno"));
+        var reply = first with { Id = Guid.NewGuid(), Sender = "admin", Text = "Respuesta" };
+        inbox.Add(reply);
+        Assert.Equal(reply.Id, Assert.Single(inbox.ReadReceivedFor("alumno")).Message.Id);
+        Assert.Equal(reply.Id, Assert.Single(inbox.ReadSentFor("admin")).Message.Id);
         for (var i = 0; i < 100; i++) inbox.Add(first with { Id = Guid.NewGuid() });
-        var recent = inbox.ReadFor("alumno");
+        var recent = inbox.ReadSentFor("alumno");
         Assert.Equal(100, recent.Count);
         Assert.DoesNotContain(recent, item => item.Message.Id == first.Id);
     }
