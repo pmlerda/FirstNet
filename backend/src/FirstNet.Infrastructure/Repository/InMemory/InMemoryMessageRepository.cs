@@ -1,9 +1,9 @@
 using FirstNet.Application.Messaging;
 using FirstNet.Application.Ports;
-namespace FirstNet.Infrastructure.Messaging;
+namespace FirstNet.Infrastructure.Repository.InMemory;
 
 // Bandeja de demostración: acotada a 100 mensajes y vacía al reiniciar la API.
-public sealed class InMemoryMessageInbox : IMessageInbox
+public sealed class InMemoryMessageRepository : IMessageRepository
 {
     private readonly object gate = new();
     private readonly List<ReceivedMessage> messages = [];

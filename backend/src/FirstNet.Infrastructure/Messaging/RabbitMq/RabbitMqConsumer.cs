@@ -7,7 +7,7 @@ using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 namespace FirstNet.Infrastructure.Messaging.RabbitMq;
 
-public sealed class RabbitMqConsumer(RabbitMqConnection connection, RabbitMqOptions options, IMessageInbox inbox,
+public sealed class RabbitMqConsumer(RabbitMqConnection connection, RabbitMqOptions options, IMessageRepository messageRepository,
     ILogger<RabbitMqConsumer> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -30,7 +30,7 @@ public sealed class RabbitMqConsumer(RabbitMqConnection connection, RabbitMqOpti
                         if (message is null || message.Id == Guid.Empty || string.IsNullOrWhiteSpace(message.Text) ||
                             message.Text.Length > 1000 || string.IsNullOrWhiteSpace(message.Sender) || message.Sender.Length > 100)
                             throw new JsonException();
-                        inbox.Add(message);
+                        messageRepository.Add(message);
                         await channel.BasicAckAsync(delivery.DeliveryTag, false, stoppingToken);
                         logger.LogInformation("Mensaje {MessageId} consumido.", message.Id);
                     }

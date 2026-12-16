@@ -35,6 +35,12 @@
 
 ## Done
 
+- [x] ~~Centralizar los registros de seguridad, repositorios y mensajería en DependencyInjection, separados en submétodos y con una sola llamada desde Program.~~ — Done · 16/12/2026
+
+- [x] ~~Renombrar la bandeja a InMemoryMessageRepository, moverla a Repository/InMemory y actualizar el puerto IMessageRepository.~~ — Done · 16/12/2026
+
+- [x] ~~Preparar las cuentas iniciales solo en InMemoryUserRepository y usar InMemoryUser con conversión al dominio; eliminar la carga automática en MongoDB y SQLite.~~ — Done · 16/12/2026
+
 - [x] ~~Mostrar la guía como enlace con la etiqueta Próximamente al lado, usando el mismo estilo que el asistente.~~ — Done · 16/12/2026
 - [x] ~~Armar la página Asistente de la cátedra con formato de chat, campo de consulta y envío deshabilitado; sin funciones de IA.~~ — Done · 16/12/2026
 - [x] ~~Enviar mensajes a todos los demás usuarios, excluyendo al remitente, mediante el broker y almacenamiento en memoria.~~ — Done · 16/12/2026

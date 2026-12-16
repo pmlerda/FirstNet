@@ -1,7 +1,6 @@
 using FirstNet.Application.Authentication;
 using FirstNet.Application.Ports;
 using FirstNet.Infrastructure;
-using FirstNet.Infrastructure.Repository;
 using FirstNet.Infrastructure.Repository.MongoDb;
 using FirstNet.Infrastructure.Security;
 using Microsoft.Extensions.Configuration;
@@ -27,13 +26,13 @@ public sealed class MongoDbIntegrationTests : IAsyncLifetime
     private readonly string databaseName = "firstnet_tests_"+Guid.NewGuid().ToString("N");
     private readonly AspNetPasswordService passwords = new();
     private IMongoCollection<UserDocument> Users => client.GetDatabase(databaseName).GetCollection<UserDocument>("Users");
-    public async Task InitializeAsync() => await new MongoDbInitializer(Users,passwords).InitializeAsync(false);
+    public async Task InitializeAsync() => await new MongoDbInitializer(Users).InitializeAsync();
     public async Task DisposeAsync() { await client.DropDatabaseAsync(databaseName); client.Dispose(); }
 
     [MongoFact]
     public async Task Stores_and_reads_a_user_from_the_real_database()
     {
-        var user=DemoUser.Create(passwords);
+        var user=TestUsers.CreateAdmin(passwords);
         await Users.InsertOneAsync(UserDocument.FromDomain(user));
         Assert.Equal(user,await new MongoDbUserRepository(Users).FindByUsernameAsync("admin"));
     }
@@ -41,7 +40,7 @@ public sealed class MongoDbIntegrationTests : IAsyncLifetime
     [MongoFact]
     public async Task Lookup_is_case_sensitive_and_does_not_interpret_query_text()
     {
-        await Users.InsertOneAsync(UserDocument.FromDomain(DemoUser.Create(passwords)));
+        await Users.InsertOneAsync(UserDocument.FromDomain(TestUsers.CreateAdmin(passwords)));
         var repository=new MongoDbUserRepository(Users);
         Assert.Null(await repository.FindByUsernameAsync("Admin"));
         Assert.Null(await repository.FindByUsernameAsync("unknown"));
@@ -51,33 +50,34 @@ public sealed class MongoDbIntegrationTests : IAsyncLifetime
     [MongoFact]
     public async Task Username_index_prevents_duplicates()
     {
-        var user=DemoUser.Create(passwords);
+        var user=TestUsers.CreateAdmin(passwords);
         await Users.InsertOneAsync(UserDocument.FromDomain(user));
         var error=await Assert.ThrowsAsync<MongoWriteException>(() => Users.InsertOneAsync(UserDocument.FromDomain(user with { Id=Guid.NewGuid() })));
         Assert.Equal(ServerErrorCategory.DuplicateKey,error.WriteError.Category);
     }
 
     [MongoFact]
-    public async Task Demo_seed_is_idempotent_and_does_not_change_an_existing_password()
+    public async Task Initialization_only_ensures_the_index_and_never_creates_or_changes_users()
     {
-        var initializer=new MongoDbInitializer(Users,passwords);
-        await initializer.InitializeAsync(true);
-        var admin=(await new MongoDbUserRepository(Users).FindByUsernameAsync("admin"))!;
-        var student=(await new MongoDbUserRepository(Users).FindByUsernameAsync("alumno"))!;
-        var studentHash=passwords.Hash(student,"student-changed");
-        await Users.UpdateOneAsync(u => u.Username=="alumno",Builders<UserDocument>.Update.Set(u=>u.PasswordHash,studentHash));
-        var changedHash=passwords.Hash(admin,"changed");
-        await Users.UpdateOneAsync(u => u.Username=="admin",Builders<UserDocument>.Update.Set(u=>u.PasswordHash,changedHash));
-        await initializer.InitializeAsync(true);
-        Assert.Equal(2,await Users.CountDocumentsAsync(Builders<UserDocument>.Filter.Empty));
-        Assert.Equal(changedHash,(await new MongoDbUserRepository(Users).FindByUsernameAsync("admin"))!.PasswordHash);
-        Assert.Equal(studentHash,(await new MongoDbUserRepository(Users).FindByUsernameAsync("alumno"))!.PasswordHash);
+        var initializer = new MongoDbInitializer(Users);
+        await initializer.InitializeAsync();
+        await initializer.InitializeAsync();
+        Assert.Equal(0, await Users.CountDocumentsAsync(Builders<UserDocument>.Filter.Empty));
+        var original = TestUsers.CreateAdmin(passwords) with { Role = "Rol existente" };
+        await Users.InsertOneAsync(UserDocument.FromDomain(original));
+        await initializer.InitializeAsync();
+        Assert.Equal(1, await Users.CountDocumentsAsync(Builders<UserDocument>.Filter.Empty));
+        Assert.Equal(original, await new MongoDbUserRepository(Users).FindByUsernameAsync("admin"));
     }
 
     [MongoFact]
     public async Task Authentication_works_with_mongodb_repository()
     {
-        await new MongoDbInitializer(Users,passwords).InitializeAsync(true);
+        await Users.InsertManyAsync(new[]
+        {
+            UserDocument.FromDomain(TestUsers.CreateAdmin(passwords)),
+            UserDocument.FromDomain(TestUsers.CreateStudent(passwords))
+        });
         var authenticate=new AuthenticateUser(new MongoDbUserRepository(Users),passwords);
         Assert.Equal(AuthenticationStatus.Success,(await authenticate.ExecuteAsync("admin","admin")).Status);
         Assert.Equal(AuthenticationStatus.InvalidCredentials,(await authenticate.ExecuteAsync("admin","wrong")).Status);
@@ -93,7 +93,8 @@ public sealed class MongoDbIntegrationTests : IAsyncLifetime
         var config=new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string,string?>
         {
             ["Persistence:Provider"]="MongoDb", ["ConnectionStrings:MongoDb"]=Environment.GetEnvironmentVariable("FIRSTNET_TEST_MONGODB"),
-            ["Persistence:MongoDb:DatabaseName"]=databaseName, ["Persistence:SeedDemoUser"]="true"
+            ["Persistence:MongoDb:DatabaseName"]=databaseName, ["Persistence:MongoDb:InitializeDatabase"]="true",
+            ["Persistence:SeedDemoUser"]="true" // Clave heredada: no debe crear usuarios.
         }).Build();
         var services=new ServiceCollection();
         services.AddFirstNetInfrastructure(config);
@@ -102,6 +103,8 @@ public sealed class MongoDbIntegrationTests : IAsyncLifetime
         await using var scope=provider.CreateAsyncScope();
         var repository=scope.ServiceProvider.GetRequiredService<IUserRepository>();
         Assert.IsType<MongoDbUserRepository>(repository);
-        Assert.NotNull(await repository.FindByUsernameAsync("admin"));
+        Assert.Null(await repository.FindByUsernameAsync("admin"));
+        Assert.Null(await repository.FindByUsernameAsync("alumno"));
+        Assert.Equal(0,await Users.CountDocumentsAsync(Builders<UserDocument>.Filter.Empty));
     }
 }

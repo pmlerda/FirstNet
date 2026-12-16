@@ -18,7 +18,8 @@ Las implementaciones de usuarios van en FirstNet.Infrastructure/Repository
 MongoDb. El proveedor predeterminado sigue siendo InMemory. MongoDb usa
 MongoDB.Driver y se conecta a MongoDB Atlas o a un servidor MongoDB.
 No guardar cadenas de conexión ni secretos reales en archivos versionados.
-Usar hashes con sal para contraseñas y no reemplazar usuarios existentes al sembrar.
+Usar hashes con sal. Solo InMemoryUserRepository crea automáticamente admin y alumno.
+MongoDB y SQLite nunca crean ni modifican cuentas durante la inicialización.
 
 ## Git y entrega
 
@@ -57,8 +58,8 @@ Mantener actualizada esta memoria y los README cuando cambien estas decisiones.
 
 El usuario eligió MongoDB Atlas Free como primer destino, con frontend y API
 locales. En feature/atlas-local, appsettings.Development.json selecciona el
-adaptador MongoDb (MongoDB.Driver), inicializa FirstNet/Users y siembra admin
-solo en Development. La conexión real se conserva temporalmente en ese archivo local para la demo,
+adaptador MongoDb (MongoDB.Driver) y usa las cuentas existentes de FirstNet/Users.
+La inicialización local del esquema está desactivada. La conexión real se conserva temporalmente en ese archivo local para la demo,
 excluido de Git mediante .gitignore. Se versiona solo un ejemplo sin credenciales.
 El usuario indicó que cambiará la contraseña posteriormente. Pendiente retirar
 la credencial del archivo y pasarla a User Secrets al realizar esa rotación.
@@ -123,9 +124,8 @@ una revisión que bloquee el trabajo del único administrador.
 ## Cuenta alumno: 14/12/2026
 
 El usuario corrigió el nombre solicitado: alumno, no guest ni invitado. La cuenta
-usa rol Alumno y contraseña de demostración indicada en README. Se crea en memoria
-y, con SeedDemoUser, en SQLite y MongoDB; la inicialización no modifica cuentas
-existentes. Se comprobaron login, sesión y logout de admin y alumno contra Atlas.
+usa rol Alumno y contraseña de demostración indicada en README. Se crea automáticamente solo en memoria. Las cuentas previamente creadas en
+SQLite y MongoDB se conservan; la inicialización ya no crea ni modifica usuarios. Se comprobaron login, sesión y logout de admin y alumno contra Atlas.
 Los permisos específicos por rol siguen pendientes; hoy ambos acceden a la
 pantalla autenticada. El usuario autorizó publicar esta implementación y hacer merge a develop cuando
 la CI esté en verde; la autorización es puntual para esta entrega.
@@ -142,7 +142,7 @@ autorización expresa del usuario.
 ## Mensajería: 15/12/2026
 
 Integración local con CloudAMQP mediante RabbitMQ.Client 7.3.1 (AMQP 0-9-1).
-Puertos IMessagePublisher/IMessageInbox y caso de uso PublishDemoMessage en
+Puertos IMessagePublisher/IMessageRepository y caso de uso PublishDemoMessage en
 Application; adaptadores, conexión y consumidor en Infrastructure/Messaging.
 Activar Messaging:Enabled y ConnectionStrings:RabbitMq; la conexión real vive
 solo en appsettings.Development.json ignorado. Fuera de localhost exigir AMQPS.
@@ -242,7 +242,7 @@ Conservar la implementación interna y no publicar ajustes hasta que lo pida Pab
 El usuario eligió una primera versión sencilla: todos los usuarios pueden enviar
 al resto, sin limitar por rol, y el remitente no recibe su propio mensaje. No
 persistir mensajes en MongoDB, SQLite ni otra base. Mantener el broker existente.
-El consumidor agrega una sola copia a InMemoryMessageInbox; ReadSentFor muestra
+El consumidor agrega una sola copia a InMemoryMessageRepository; ReadSentFor muestra
 los propios y ReadReceivedFor los de todos los demás usuarios. La identidad se
 toma de la sesión. Hay hasta 100 mensajes globales, deduplicados por ID mientras
 estén retenidos. Los usuarios pueden consultar esos mensajes mientras la instancia
@@ -281,3 +281,37 @@ merge a develop cuando la CI pase. Esta instrucción reemplaza la espera anterio
 para la entrega de hoy y es puntual; no autoriza merges futuros. GitHub no permite
 aprobar una PR propia cuando el autor y revisor son la misma cuenta pmlerda.
 Conservar la arquitectura, los mensajes en memoria y los pendientes de IA/campanita.
+
+## Usuarios iniciales y modelo en memoria: 16/12/2026
+
+DemoUser fue eliminada. InMemoryUserRepository prepara admin/admin y alumno/2k6
+al construirse, sin configuración externa. Guarda InMemoryUser (sin sufijo Dto),
+con ToDomain() y FromDomain(), igual que los modelos de los otros adaptadores.
+Se retiró SeedDemoUser de la configuración y del código de ejecución. MongoDB
+solo puede inicializar el índice y SQLite aplicar migraciones, por opción explícita
+en Development; ninguno crea cuentas. La configuración local conserva las
+conexiones existentes y desactiva InitializeDatabase. No hay autorización de PR
+ni merge para esta refactorización.
+
+## Repositorio de mensajes: 16/12/2026
+
+El puerto se llama IMessageRepository y permanece en Application/Ports.
+InMemoryMessageRepository vive en Infrastructure/Repository/InMemory junto al
+repositorio de usuarios. Conserva el límite de 100 mensajes y los filtros de
+enviados/recibidos. RabbitMQ permanece en Messaging; el registro está centralizado en DependencyInjection.
+
+## Registro de infraestructura centralizado: 16/12/2026
+
+Por preferencia de Pablo, todos los registros de Infrastructure se concentran en
+DependencyInjection, separados en AddSecurity, AddRepositories, métodos para cada
+proveedor y AddMessaging. Program llama solo a AddFirstNetInfrastructure para
+registrar infraestructura. MessagingRegistration fue eliminada. La inicialización
+del esquema sigue en InitializeFirstNetDatabaseAsync, separada del registro.
+Mantener los cambios locales: el usuario indicó que por ahora no se arme la PR.
+
+## Entrega de la refactorización de infraestructura: 16/12/2026
+
+Pablo autorizó commit, publicación y merge de estos ajustes a develop, mediante
+PR y con CI verde. Esta autorización reemplaza la espera anterior solo para esta
+entrega: usuarios iniciales en memoria, repositorio de mensajes y registros
+centralizados en DependencyInjection. No autoriza merges futuros.

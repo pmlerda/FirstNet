@@ -1,7 +1,7 @@
 using FirstNet.Application.Messaging;
 namespace FirstNet.Application.Ports;
 
-public interface IMessageInbox
+public interface IMessageRepository
 {
     void Add(DemoMessage message);
     IReadOnlyList<ReceivedMessage> ReadSentFor(string username);
