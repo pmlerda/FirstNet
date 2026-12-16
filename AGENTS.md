@@ -70,18 +70,21 @@ respondieron HTTP 200. API local: http://localhost:5080.
 
 El sitio muestra Análisis de Sistemas 2k6 en login, cabecera y pestaña, y Trabajo
 práctico integrador 2k6 en ambos pies. Home es el botón del desplegable con ícono
-de hamburguesa y fondo claro permanente. Contiene Inicio (portada), Link 2, Link 3
+de hamburguesa y fondo claro permanente. Contiene Nuestro propósito (portada), Mensajes, Asistente de la cátedra
 y Cerrar sesión. El saludo Hola, usuario queda fuera del menú, al extremo derecho.
 Inicio presenta el desafío anual del TPI: casos de uso, plantillas, prototipos y
 diagramas de clases, y aporte colaborativo de funcionalidades en la entrega final.
-El proyecto concreto todavía se definirá. Guía para contribuir con IA es un botón
-deshabilitado con la indicación Próximamente hasta elaborar el instructivo. El
+El proyecto concreto todavía se definirá. Guía para contribuir con IA es un enlace de texto sin destino activo,
+con la etiqueta Próximamente al lado, hasta elaborar el instructivo. El
 usuario pidió quitar el botón Ver el proyecto en GitHub y la nota de acceso.
-Link 2 contiene la demo RabbitMQ; Link 3 sigue como sección de ejemplo.
+Mensajes contiene la versión simple con historial en memoria y difusión a los
+demás usuarios; Asistente de la cátedra tiene solo la interfaz de chat.
 
 ## Bitácora de trabajo
 
 Mantener BITACORA.md como lista breve con dos secciones: Pendientes y Done.
+Agrupar Pendientes con subtítulos: Repositorio y GitHub, Funcionalidades de la
+aplicación, Infraestructura y despliegue, e Inteligencia artificial.
 Al completar una tarea verificada, moverla a Done, marcar [x], tachar el texto con
 ~~ y agregar Done junto a la fecha real de finalización en formato DD/MM/AAAA.
 El usuario no quiere registro diario, relatos de jornadas ni explicaciones largas.
@@ -177,3 +180,104 @@ esta entrega y reemplaza la espera anterior mientras se ajustaba la pantalla.
 Mantener la regla general de no crear merges futuros sin autorización explícita.
 La bitácora refleja Done con fecha 15/12/2026 para las tareas realmente verificadas;
 la guía con IA, los permisos por rol, los secretos y el despliegue siguen pendientes.
+
+## Pendientes para el 16/12/2026
+
+El usuario pidió solo registrar para mañana: Link 2 se llamará Enviar mensajes;
+los mensajes se entregarán a los demás usuarios mediante RabbitMQ internamente.
+Agregar una campanita en la cabecera derecha, antes del saludo, que avise y permita
+consultar los mensajes recibidos. No mostrar RabbitMQ ni detalles del broker en
+las pantallas o mensajes visibles al usuario. Mantener los nombres técnicos que
+sean necesarios en la implementación y documentación interna. El envío a los demás usuarios ya se implementó en la versión simple en memoria;
+la campanita sigue pendiente. No publicar
+ni fusionar estos pendientes sin una nueva instrucción del usuario.
+
+## Objetivo de formación en arquitectura de IA
+
+Pablo quiere usar esta aplicación como laboratorio para capacitarse en arquitectura
+de software de IA. Su objetivo es realizar pruebas de concepto de los conceptos
+principales en un horizonte de 2 a 3 semanas y preparar una postulación a un puesto
+de arquitecto de IA. Es un pendiente principal de Inteligencia artificial en la
+bitácora. Mañana ampliará el contexto para definir alcance, experiencia previa y
+tiempo disponible. Por ahora registrar el objetivo; no contratar servicios ni
+iniciar implementaciones o un cronograma sin definir el alcance con él.
+
+## Punto de partida para la formación en IA
+
+Pablo es ingeniero de software y tiene conocimientos de desarrollo y arquitectura.
+Usa IA diariamente y trabaja con prompts, skills y otras herramientas. La formación
+no debe tratarlo como principiante en software. Quiere organizar lo que conoce en
+un marco conceptual y pasar de usuario de IA a diseñador y constructor de soluciones
+que otras personas puedan utilizar. Enfocar el laboratorio en integrar modelos,
+datos y herramientas, diseñar servicios y evaluar calidad, seguridad, operación y
+costos; justificar decisiones y límites. El horizonte de 2 a 3 semanas corresponde
+a pruebas de concepto y preparación de una postulación, no a una garantía laboral.
+El detalle del plan se definirá en la próxima conversación con su disponibilidad.
+
+## Nombres de secciones: 16/12/2026
+
+El usuario aprobó estos nombres en Home: Nuestro propósito (antes Inicio, página
+inicial), Mensajes (antes Link 2) y Asistente de la cátedra (antes Link 3). Mantener
+el saludo al extremo derecho y Cerrar sesión dentro del desplegable. Se conservan
+las rutas hash para no romper enlaces existentes. Mensajes conserva la demo actual;
+el envío a otros usuarios y la campanita siguen pendientes. El asistente muestra
+Próximamente, con interfaz de chat y sin integración de modelo. Esta tarea no autoriza PR
+ni merge: conservar los cambios locales hasta recibir una instrucción de entrega.
+
+La Guía para contribuir con IA se presenta como enlace de texto, no como botón.
+Mantener Próximamente y aria-disabled hasta que exista el instructivo; no inventar
+un destino de enlace. El usuario continúa pasando ajustes; mantenerlos locales.
+
+## Presentación de Mensajes: 16/12/2026
+
+La página Mensajes solo debe usar textos de la funcionalidad. Quitar Nuestro
+espacio de aprendizaje de esa sección, Aprender con mensajes y toda explicación
+sobre RabbitMQ, consumidores, memoria o instancias. Introducción: Publicar mensaje
+a todos los usuarios. Confirmación de envío: Mensaje publicado. La versión simple posterior ya entrega los mensajes a otros usuarios; la campanita
+sigue pendiente.
+Conservar la implementación interna y no publicar ajustes hasta que lo pida Pablo.
+
+## Mensajes simples para todos: 16/12/2026
+
+El usuario eligió una primera versión sencilla: todos los usuarios pueden enviar
+al resto, sin limitar por rol, y el remitente no recibe su propio mensaje. No
+persistir mensajes en MongoDB, SQLite ni otra base. Mantener el broker existente.
+El consumidor agrega una sola copia a InMemoryMessageInbox; ReadSentFor muestra
+los propios y ReadReceivedFor los de todos los demás usuarios. La identidad se
+toma de la sesión. Hay hasta 100 mensajes globales, deduplicados por ID mientras
+estén retenidos. Los usuarios pueden consultar esos mensajes mientras la instancia
+siga activa; al reiniciar o al superar el límite se pierde ese historial. Es una
+única instancia de demostración, sin registro de entrega individual persistente.
+GET /api/messages/sent y /received requieren sesión. La pantalla Mensajes tiene
+formulario arriba y dos columnas de Enviados/Recibidos debajo; en móvil se apilan.
+Actualiza cada 3 segundos y muestra el remitente en los recibidos. La autenticación
+con su storage existente no cambia. La campanita es un pendiente aparte.
+Verificado con pruebas unitarias, integración real en colas temporales CloudAMQP
+y dos sesiones independientes de admin/alumno. Los cambios quedan locales hasta
+que el usuario pida PR/merge.
+
+## Interfaz del asistente: 16/12/2026
+
+El usuario pidió únicamente armar la página con formato de chat. AssistantPage.tsx
+muestra una presentación estática, área de conversación, campo de consulta y botón
+de envío deshabilitado, con Próximamente. No hay funciones de envío, conversaciones
+simuladas, llamadas a modelos ni endpoints de IA. Está accesible desde Home →
+Asistente de la cátedra. Mantener el trabajo de IA funcional como pendiente. Build
+frontend y presentación en navegador verificados. Cambios locales sin PR/merge.
+
+El enlace Guía para contribuir con IA lleva a su lado la etiqueta Próximamente,
+con la misma clase visual assistant-status usada en la página del chat. No mostrar
+la etiqueta debajo del enlace. Mantener estos ajustes locales.
+
+El formulario de Mensajes comparte el estilo del compositor del chat de IA:
+campo de texto y botón compacto de flecha (chat-input-row/chat-send), con nombre
+accesible Enviar mensaje. Evitar el botón de envío grande. Mantener las dos
+columnas de Enviados y Recibidos. Ajuste local, sin publicación autorizada.
+
+## Entrega del 16/12/2026
+
+El usuario autorizó crear y publicar una PR con todos los ajustes actuales y hacer
+merge a develop cuando la CI pase. Esta instrucción reemplaza la espera anterior
+para la entrega de hoy y es puntual; no autoriza merges futuros. GitHub no permite
+aprobar una PR propia cuando el autor y revisor son la misma cuenta pmlerda.
+Conservar la arquitectura, los mensajes en memoria y los pendientes de IA/campanita.

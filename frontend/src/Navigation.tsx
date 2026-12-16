@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 
 // Para sumar secciones al desplegable, agregar una entrada a esta lista.
 export const navigationItems = [
-  { id: 2, label: 'Link 2' },
-  { id: 3, label: 'Link 3' },
+  { id: 2, label: 'Mensajes' },
+  { id: 3, label: 'Asistente de la cátedra' },
 ]
 
 type NavigationProps = {
@@ -48,7 +48,7 @@ export default function Navigation({ section, onNavigate, onSignOut, signingOut,
       <button className="sections-toggle" type="button" ref={toggle} aria-expanded={open} aria-controls="section-links" data-active={section !== 1 || undefined} onClick={() => setOpen(value => !value)}>Home <svg className="menu-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>
       <div className="section-links" id="section-links" hidden={!open}>
         <span className="menu-caption">SECCIONES</span>
-        <a href="#home" aria-current={section === 1 ? 'page' : undefined} onClick={event => { event.preventDefault(); navigate(1) }}>Inicio<span aria-hidden="true">↗</span></a>
+        <a href="#home" aria-current={section === 1 ? 'page' : undefined} onClick={event => { event.preventDefault(); navigate(1) }}>Nuestro propósito<span aria-hidden="true">↗</span></a>
         {navigationItems.map(item => <a key={item.id} href={`#link-${item.id}`} aria-current={section === item.id ? 'page' : undefined} onClick={event => { event.preventDefault(); navigate(item.id) }}>{item.label}<span aria-hidden="true">↗</span></a>)}
         <div className="menu-session">
           <button type="button" className="signout-button" onClick={onSignOut} disabled={signingOut}>{signingOut ? 'Cerrando sesión…' : 'Cerrar sesión'} <span aria-hidden="true">↗</span></button>

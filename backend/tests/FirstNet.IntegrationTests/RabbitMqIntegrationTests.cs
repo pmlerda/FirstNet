@@ -33,13 +33,16 @@ public sealed class RabbitMqIntegrationTests
             await consumer.StartAsync(CancellationToken.None);
             var publisher = new RabbitMqMessagePublisher(connection, options);
             var message = await new PublishDemoMessage(publisher).ExecuteAsync("Mensaje de integración", "alumno");
-            await UntilAsync(() => inbox.ReadFor("alumno").Any(item => item.Message.Id == message.Id));
-            Assert.Empty(inbox.ReadFor("admin"));
+            await UntilAsync(() => inbox.ReadSentFor("alumno").Any(item => item.Message.Id == message.Id));
+            Assert.Empty(inbox.ReadSentFor("admin"));
+            Assert.Empty(inbox.ReadReceivedFor("alumno"));
+            Assert.Equal(message.Id, Assert.Single(inbox.ReadReceivedFor("admin")).Message.Id);
+            Assert.Equal(message.Id, Assert.Single(inbox.ReadReceivedFor("otro-alumno")).Message.Id);
             await UntilAsync(async () => await inspection.MessageCountAsync(options.QueueName) == 0);
             // Una redelivery no genera dos entradas en la bandeja.
             await publisher.PublishAsync(message);
             await UntilAsync(async () => await inspection.MessageCountAsync(options.QueueName) == 0);
-            Assert.Single(inbox.ReadFor("alumno"));
+            Assert.Single(inbox.ReadSentFor("alumno"));
             // Un mensaje que no cumple el contrato termina en la cola de fallidos.
             await inspection.BasicPublishAsync("", options.QueueName, Encoding.UTF8.GetBytes("invalid-json"));
             await UntilAsync(async () => await inspection.MessageCountAsync(options.FailedQueueName) == 1);

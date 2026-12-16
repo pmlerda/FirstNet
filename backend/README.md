@@ -193,5 +193,11 @@ es una solución de idempotencia persistente para producción.
 Prueba real opcional: configurar `FIRSTNET_TEST_RABBITMQ` fuera del repositorio y
 ejecutar `dotnet test FirstNet.slnx`. La prueba crea dos colas con nombre único
 `firstnet_tests_GUID` y elimina solamente esas dos al finalizar. Comprueba
-confirmaciones, consumo, privacidad de la bandeja, redelivery e invalidación JSON.
+confirmaciones, consumo, difusión a los demás usuarios y exclusión del remitente, redelivery e invalidación JSON.
 La CI inicia su propio RabbitMQ: no necesita credenciales de CloudAMQP.
+
+En la versión simple de mensajes para todos, `IMessageInbox.ReadSentFor` filtra
+por el remitente autenticado y `ReadReceivedFor` excluye al remitente actual. El
+consumidor registra una copia global en memoria para la instancia; no se usan
+MongoDB ni SQLite para los mensajes, ni se crean colas por usuario. La lista está
+acotada a 100 mensajes y no mantiene un historial persistente de destinatarios.

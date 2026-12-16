@@ -4,5 +4,6 @@ namespace FirstNet.Application.Ports;
 public interface IMessageInbox
 {
     void Add(DemoMessage message);
-    IReadOnlyList<ReceivedMessage> ReadFor(string sender);
+    IReadOnlyList<ReceivedMessage> ReadSentFor(string username);
+    IReadOnlyList<ReceivedMessage> ReadReceivedFor(string username);
 }
