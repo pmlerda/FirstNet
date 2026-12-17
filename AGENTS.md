@@ -28,14 +28,20 @@ estables. Git Flow completo: feature/* desde develop y PR a develop;
 release/X.Y.Z desde develop y PRs a main y develop; hotfix/X.Y.Z desde main y PRs
 a main y develop, o a una release activa. Conservar merge commits. No hacer pushes
 directos a develop/main. Ver CONTRIBUTING.md para el procedimiento de versiones.
-Las próximas PR hacia develop y main requieren revisión y aprobación explícita de Pablo
-(pmlerda). No habilitar auto-merge ni fusionar una PR por el solo hecho de publicarla
-o de que la CI pase. Esperar su autorización para el merge y CI verde.
+GitHub no exige aprobaciones de revisión para fusionar: Pablo pidió cero aprobaciones
+para poder fusionar sus propias PR. Esto no autoriza al asistente a fusionar por
+iniciativa propia: esperar autorización explícita de Pablo en el chat y CI verde.
+No habilitar auto-merge.
 
-GitHub Free con este repositorio privado no aplica protecciones de ramas; no
-cambiar la visibilidad ni contratar un plan sin petición explícita. La CI valida
-recorridos, backend, tests y frontend. La publicación de versiones verifica el merge
-y etiqueta vX.Y.Z; no despliega la web.
+Desde el 17/12/2026 el repositorio es público por autorización explícita de Pablo.
+El ruleset activo 29804029, Proteccion develop y main, aplica a refs/heads/develop
+y refs/heads/main, sin bypass (también obliga al administrador). Exige PR y los checks
+Backend - compilacion y tests, Frontend - TypeScript y compilacion y Git Flow - recorrido
+de PR, todos de GitHub Actions, con rama actualizada antes de fusionar. Bloquea borrado
+y force push. Aprobaciones requeridas: 0, sin Code Owners ni aprobación del último push.
+Solo permite merge commits. Auto-merge sigue deshabilitado; develop es default.
+La CI valida recorridos, backend, tests y frontend. La publicación de versiones
+verifica el merge y etiqueta vX.Y.Z; no despliega la web.
 
 ## Verificación
 
@@ -376,3 +382,19 @@ Pablo autorizó commit, publicación de PR y merge a develop con CI verde para
 los cambios pendientes: UseCases/Ports/Common, Message único, adaptadores de
 mensajería Disabled/Kafka, User Secrets y actualización de bitácora. La autorización
 reemplaza la espera local para esta entrega; no habilita merges futuros.
+
+## Repositorio público y ramas protegidas: 17/12/2026
+
+Pablo confirmó expresamente hacer público pmlerda/FirstNet. Se revisaron 217 blobs
+del historial local sin hallar las credenciales cloud conocidas ni patrones de claves
+privadas. GitHub solicitó reautenticación y el usuario la completó personalmente.
+Se creó y verificó el ruleset activo 29804029. Develop y main reportan protected=true.
+Las notas históricas sobre GitHub Free privado y aprobaciones obligatorias fueron
+superadas por esta decisión: PR y CI obligatorias, cero aprobaciones y sin bypass.
+No añadir reglas de aprobación ni CODEOWNERS obligatorio sin nueva instrucción.
+
+## Entrega de documentación de reglas: 17/12/2026
+
+Pablo autorizó commit, publicación de PR y merge a develop con CI verde para
+BITACORA.md, CONTRIBUTING.md y esta memoria sobre el repositorio público, el
+ruleset activo y cero aprobaciones. La autorización es puntual para esta entrega.

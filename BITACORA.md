@@ -4,10 +4,8 @@
 
 ### Repositorio y GitHub
 
-- [ ] Resolver el plan o la visibilidad del repositorio para habilitar las protecciones de ramas.
-- [ ] Proteger develop y main contra borrado, force push y push directo; exigir PR y CI verde.
-- [ ] Exigir la aprobación de Pablo para PR a develop y main, invalidarla ante nuevos cambios y evitar bypass.
-- [ ] Definir cómo revisar las PR creadas por Pablo y los permisos de los alumnos.
+- [ ] Definir los permisos de colaboración de los alumnos.
+- [ ] Incorporar otro revisor de confianza con permisos de escritura y evaluar exigir una aprobación en develop y main; mantener cero aprobaciones mientras Pablo sea el único revisor, porque no puede aprobar sus propias PR.
 
 ### Funcionalidades de la aplicación
 
@@ -32,6 +30,8 @@
 - [ ] Definir permisos, límites de uso e historial del chat y probar la calidad de sus respuestas.
 
 ## Done
+
+- [x] ~~Hacer público el repositorio y proteger develop y main: PR y CI verde obligatorias, sin bypass, borrado ni force push; cero aprobaciones requeridas.~~ — Done · 17/12/2026
 
 - [x] ~~Pasar las conexiones de Atlas y CloudAMQP a User Secrets, retirarlas del archivo local y verificar la conexión al reiniciar la API.~~ — Done · 17/12/2026
 

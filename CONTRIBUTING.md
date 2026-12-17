@@ -84,13 +84,17 @@ No demuestra desde qué commit histórico se creó una rama: eso se sigue con lo
 procedimientos anteriores y la revisión. No se crean ramas release/hotfix vacías
 ni versiones hasta que exista trabajo concreto y se elija su número.
 
-En el repositorio privado actual GitHub exige Pro para habilitar protección de
-ramas/rulesets. Los checks rojos son visibles pero NO bloquean por sí solos los
-pushes directos ni el botón de merge. Mantener main y develop sin pushes directos
-y hacer merge solo con CI verde. No se exige una aprobación de otra persona porque
-actualmente el proyecto tiene un único desarrollador.
+Desde el 17/12/2026 el repositorio es público. El ruleset activo
+[Proteccion develop y main](https://github.com/pmlerda/FirstNet/rules/29804029)
+protege ambas ramas sin excepciones de bypass, también para el administrador.
 
-Si se habilitan protecciones en el futuro, configurar ambas ramas para exigir PR,
-los checks Git Flow - recorrido de PR, Backend - compilacion y tests y
-Frontend - TypeScript y compilacion, y deshabilitar force push y eliminación.
-No activar historial lineal: este Git Flow conserva merge commits.
+Se exige PR y CI verde con estos checks de GitHub Actions:
+
+- Git Flow - recorrido de PR.
+- Backend - compilacion y tests.
+- Frontend - TypeScript y compilacion.
+
+La rama debe estar actualizada antes de fusionar. Se bloquean push directo,
+force push y eliminación. Se requieren cero aprobaciones de revisión por decisión
+de Pablo, para permitirle fusionar sus propias PR. Auto-merge está deshabilitado.
+Solo se permiten merge commits: este Git Flow no usa historial lineal.
