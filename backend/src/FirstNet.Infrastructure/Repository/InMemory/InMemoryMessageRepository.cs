@@ -1,4 +1,4 @@
-using FirstNet.Application.Messaging;
+using FirstNet.Domain;
 using FirstNet.Application.Ports;
 namespace FirstNet.Infrastructure.Repository.InMemory;
 
@@ -6,27 +6,27 @@ namespace FirstNet.Infrastructure.Repository.InMemory;
 public sealed class InMemoryMessageRepository : IMessageRepository
 {
     private readonly object gate = new();
-    private readonly List<ReceivedMessage> messages = [];
+    private readonly List<Message> messages = [];
 
-    public void Add(DemoMessage message)
+    public void Add(Message message)
     {
         lock (gate)
         {
-            if (messages.Any(item => item.Message.Id == message.Id)) return;
-            messages.Add(new(message, DateTimeOffset.UtcNow));
+            if (messages.Any(item => item.Id == message.Id)) return;
+            messages.Add(message);
             if (messages.Count > 100) messages.RemoveAt(0);
         }
     }
 
-    public IReadOnlyList<ReceivedMessage> ReadSentFor(string username)
+    public IReadOnlyList<Message> ReadSentFor(string username)
     {
         lock (gate)
-            return messages.Where(item => string.Equals(item.Message.Sender, username, StringComparison.Ordinal)).Reverse().ToArray();
+            return messages.Where(item => string.Equals(item.Sender, username, StringComparison.Ordinal)).Reverse().ToArray();
     }
 
-    public IReadOnlyList<ReceivedMessage> ReadReceivedFor(string username)
+    public IReadOnlyList<Message> ReadReceivedFor(string username)
     {
         lock (gate)
-            return messages.Where(item => !string.Equals(item.Message.Sender, username, StringComparison.Ordinal)).Reverse().ToArray();
+            return messages.Where(item => !string.Equals(item.Sender, username, StringComparison.Ordinal)).Reverse().ToArray();
     }
 }

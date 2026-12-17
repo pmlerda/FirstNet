@@ -175,7 +175,7 @@ de la aplicación local. No ejecutar estas pruebas sobre la base de la demo.
 
 ## Mensajería hexagonal
 
-`Application/Messaging/PublishDemoMessage` valida texto de 1 a 1000 caracteres y
+`Application/UseCases/Messaging/PublishMessage` valida texto de 1 a 1000 caracteres y
 publica a través de `Application/Ports/IMessagePublisher`. `IMessageRepository` permite
 guardar y consultar mensajes sin depender de RabbitMQ. Su implementación es
 `Infrastructure/Repository/InMemory/InMemoryMessageRepository`. El transporte y
@@ -214,3 +214,47 @@ mensajería (`AddMessaging`). No hay una clase separada MessagingRegistration.
 a `InitializeFirstNetDatabaseAsync` para preparar el esquema solo si está habilitado.
 El consumidor de RabbitMQ se registra como servicio en segundo plano y arranca
 con la aplicación cuando la mensajería está habilitada.
+
+## Casos de uso de Application
+
+Application organiza sus casos de uso por funcionalidad en
+`UseCases/Authentication/AuthenticateUser` y `UseCases/Messaging/PublishMessage`,
+`GetSentMessages`, `GetReceivedMessages`. Cada clase
+representa una acción. Los endpoints delegan en ellas; las consultas de mensajes
+usan `Execute` y la publicación `ExecuteAsync`. Los casos de uso dependen de puertos
+y no conocen HTTP, RabbitMQ ni los motores de almacenamiento.
+
+`Domain/Message` es el único modelo para publicar y consultar mensajes.
+Las consultas devuelven listas planas con id, text, sender y sentAt; se eliminó
+el envoltorio ReceivedMessage y su fecha ReceivedAt. Las rutas de la API se conservan. Las implementaciones se registran en `DependencyInjection`.
+
+Las excepciones propias de Application se ubican en `Common/Exceptions`.
+`MessagingUnavailableException` representa la indisponibilidad de la mensajería
+y es compartida por los casos de uso y adaptadores que la necesitan.
+
+El puerto de entrada `IAuthenticateUser` se ubica en `Application/Ports`.
+`UseCases/Authentication` contiene `AuthenticateUser`. Los resultados
+`AuthenticationStatus`, `AuthenticationResult` y `AuthenticatedUser` están en
+`Common/Results`, en archivos separados. Son modelos de respuesta de Application,
+no entidades de dominio.
+
+```text
+Application/
+├── UseCases/
+│   ├── Authentication/AuthenticateUser.cs
+│   └── Messaging/
+│       ├── PublishMessage.cs
+│       ├── GetSentMessages.cs
+│       └── GetReceivedMessages.cs
+├── Ports/
+└── Common/
+    ├── Results/
+    │   ├── AuthenticationResult.cs
+    │   ├── AuthenticationStatus.cs
+    │   └── AuthenticatedUser.cs
+    └── Exceptions/MessagingUnavailableException.cs
+```
+
+`Messaging/Disabled/DisabledMessagePublisher.cs` implementa `IMessagePublisher` cuando la mensajería
+está deshabilitada. Rechaza el envío con `MessagingUnavailableException`;
+`DependencyInjection` conserva únicamente su registro.

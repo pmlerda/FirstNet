@@ -1,5 +1,5 @@
+using FirstNet.Domain;
 using System.Text.Json;
-using FirstNet.Application.Messaging;
 using FirstNet.Application.Ports;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -26,7 +26,7 @@ public sealed class RabbitMqConsumer(RabbitMqConnection connection, RabbitMqOpti
                     try
                     {
                         // Deserializar dentro del callback: la memoria del cuerpo solo vive durante su ejecución.
-                        var message = JsonSerializer.Deserialize<DemoMessage>(delivery.Body.Span);
+                        var message = JsonSerializer.Deserialize<Message>(delivery.Body.Span);
                         if (message is null || message.Id == Guid.Empty || string.IsNullOrWhiteSpace(message.Text) ||
                             message.Text.Length > 1000 || string.IsNullOrWhiteSpace(message.Sender) || message.Sender.Length > 100)
                             throw new JsonException();

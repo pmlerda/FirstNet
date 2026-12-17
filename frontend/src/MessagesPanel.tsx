@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { publishMessage, receivedMessages, sentMessages } from './api'
-import type { ReceivedMessage } from './api'
+import type { Message } from './api'
 
 export default function MessagesPanel() {
   const [text, setText] = useState('')
-  const [sent, setSent] = useState<ReceivedMessage[]>([])
-  const [received, setReceived] = useState<ReceivedMessage[]>([])
+  const [sent, setSent] = useState<Message[]>([])
+  const [received, setReceived] = useState<Message[]>([])
   const [sending, setSending] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -72,12 +72,12 @@ export default function MessagesPanel() {
   </section>
 }
 
-function MessageList({ items, loading, outgoing = false }: { items: ReceivedMessage[]; loading: boolean; outgoing?: boolean }) {
+function MessageList({ items, loading, outgoing = false }: { items: Message[]; loading: boolean; outgoing?: boolean }) {
   if (loading) return <p role="status">Buscando mensajes…</p>
   if (items.length === 0) return <p className="empty-inbox">{outgoing ? 'Todavía no enviaste mensajes.' : 'Todavía no recibiste mensajes.'}</p>
-  return <ul className="message-list">{items.map(item => <li key={item.message.id}>
-    <div className="message-card-heading"><span className="received-badge">{outgoing ? 'Enviado' : 'Recibido'}</span><span className="message-participant">{outgoing ? 'Para todos los demás usuarios' : `De: ${item.message.sender}`}</span></div>
-    <p>{item.message.text}</p>
-    <time dateTime={outgoing ? item.message.sentAt : item.receivedAt}>{new Date(outgoing ? item.message.sentAt : item.receivedAt).toLocaleString('es-AR')}</time>
+  return <ul className="message-list">{items.map(item => <li key={item.id}>
+    <div className="message-card-heading"><span className="received-badge">{outgoing ? 'Enviado' : 'Recibido'}</span><span className="message-participant">{outgoing ? 'Para todos los demás usuarios' : `De: ${item.sender}`}</span></div>
+    <p>{item.text}</p>
+    <time dateTime={item.sentAt}>{new Date(item.sentAt).toLocaleString('es-AR')}</time>
   </li>)}</ul>
 }

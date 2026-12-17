@@ -1,7 +1,7 @@
-using FirstNet.Application.Messaging;
+using FirstNet.Domain;
 namespace FirstNet.Application.Ports;
 
 public interface IMessagePublisher
 {
-    Task PublishAsync(DemoMessage message, CancellationToken cancellationToken = default);
+    Task PublishAsync(Message message, CancellationToken cancellationToken = default);
 }

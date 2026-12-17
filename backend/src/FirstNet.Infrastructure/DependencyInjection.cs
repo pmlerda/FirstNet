@@ -1,4 +1,5 @@
-using FirstNet.Application.Messaging;
+using FirstNet.Infrastructure.Messaging.Disabled;
+using FirstNet.Application.UseCases.Messaging;
 using FirstNet.Application.Ports;
 using FirstNet.Infrastructure.Messaging.RabbitMq;
 using FirstNet.Infrastructure.Repository.InMemory;
@@ -86,10 +87,12 @@ public static class DependencyInjection
 
     private static void AddMessaging(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddScoped<PublishDemoMessage>();
+        services.AddScoped<PublishMessage>();
+        services.AddScoped<GetSentMessages>();
+        services.AddScoped<GetReceivedMessages>();
         if (!configuration.GetValue<bool>("Messaging:Enabled"))
         {
-            services.AddSingleton<IMessagePublisher, DisabledPublisher>();
+            services.AddSingleton<IMessagePublisher, DisabledMessagePublisher>();
             return;
         }
         var connection = configuration.GetConnectionString("RabbitMq");
@@ -106,12 +109,6 @@ public static class DependencyInjection
         services.AddSingleton<IMessagePublisher, RabbitMqMessagePublisher>();
         services.AddHostedService<RabbitMqConsumer>();
         return;
-    }
-
-    private sealed class DisabledPublisher : IMessagePublisher
-    {
-        public Task PublishAsync(DemoMessage message, CancellationToken cancellationToken = default) =>
-            throw new MessagingUnavailableException();
     }
 
     public static async Task InitializeFirstNetDatabaseAsync(this IServiceProvider services,

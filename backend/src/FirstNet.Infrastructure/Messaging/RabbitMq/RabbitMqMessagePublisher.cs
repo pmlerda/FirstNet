@@ -1,12 +1,13 @@
+using FirstNet.Application.Common.Exceptions;
+using FirstNet.Domain;
 using System.Text.Json;
-using FirstNet.Application.Messaging;
 using FirstNet.Application.Ports;
 using RabbitMQ.Client;
 namespace FirstNet.Infrastructure.Messaging.RabbitMq;
 
 public sealed class RabbitMqMessagePublisher(RabbitMqConnection connection, RabbitMqOptions options) : IMessagePublisher
 {
-    public async Task PublishAsync(DemoMessage message, CancellationToken cancellationToken = default)
+    public async Task PublishAsync(Message message, CancellationToken cancellationToken = default)
     {
         try
         {

@@ -1,6 +1,7 @@
+using FirstNet.Application.UseCases.Messaging;
+using FirstNet.Domain;
 using FirstNet.Infrastructure.Repository.InMemory;
 using System.Text;
-using FirstNet.Application.Messaging;
 using FirstNet.Infrastructure.Messaging.RabbitMq;
 using Microsoft.Extensions.Logging.Abstractions;
 using RabbitMQ.Client;
@@ -32,12 +33,12 @@ public sealed class RabbitMqIntegrationTests
         {
             await consumer.StartAsync(CancellationToken.None);
             var publisher = new RabbitMqMessagePublisher(connection, options);
-            var message = await new PublishDemoMessage(publisher).ExecuteAsync("Mensaje de integración", "alumno");
-            await UntilAsync(() => inbox.ReadSentFor("alumno").Any(item => item.Message.Id == message.Id));
+            var message = await new PublishMessage(publisher).ExecuteAsync("Mensaje de integración", "alumno");
+            await UntilAsync(() => inbox.ReadSentFor("alumno").Any(item => item.Id == message.Id));
             Assert.Empty(inbox.ReadSentFor("admin"));
             Assert.Empty(inbox.ReadReceivedFor("alumno"));
-            Assert.Equal(message.Id, Assert.Single(inbox.ReadReceivedFor("admin")).Message.Id);
-            Assert.Equal(message.Id, Assert.Single(inbox.ReadReceivedFor("otro-alumno")).Message.Id);
+            Assert.Equal(message.Id, Assert.Single(inbox.ReadReceivedFor("admin")).Id);
+            Assert.Equal(message.Id, Assert.Single(inbox.ReadReceivedFor("otro-alumno")).Id);
             await UntilAsync(async () => await inspection.MessageCountAsync(options.QueueName) == 0);
             // Una redelivery no genera dos entradas en la bandeja.
             await publisher.PublishAsync(message);

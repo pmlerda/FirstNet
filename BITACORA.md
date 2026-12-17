@@ -11,17 +11,15 @@
 
 ### Funcionalidades de la aplicación
 
-- [ ] 16/12/2026 — Agregar una campanita antes del saludo, en la cabecera derecha, para avisar y consultar los mensajes recibidos.
 - [ ] Cambiar la contraseña de admin de la aplicación.
 - [ ] Definir y aplicar los permisos específicos del rol Alumno en la API.
 - [ ] Agregar pruebas automatizadas del frontend.
 
 ### Infraestructura y despliegue
 
-- [ ] Cambiar la contraseña de conexión a Atlas, pasarla a User Secrets y comprobar la conexión.
-- [ ] Cambiar la credencial compartida de CloudAMQP y pasar la conexión a User Secrets.
 - [ ] Elegir un hosting gratuito, preferentemente sin tarjeta.
 - [ ] Publicar la aplicación con HTTPS y Atlas para acceder desde la web.
+- [ ] Configurar en el hosting ConnectionStrings__MongoDb y ConnectionStrings__RabbitMq mediante variables de entorno y comprobar ambas conexiones; User Secrets queda solo para desarrollo local.
 - [ ] Automatizar el despliegue con la CI y el flujo de versiones.
 
 ### Inteligencia artificial
@@ -34,6 +32,24 @@
 - [ ] Definir permisos, límites de uso e historial del chat y probar la calidad de sus respuestas.
 
 ## Done
+
+- [x] ~~Pasar las conexiones de Atlas y CloudAMQP a User Secrets, retirarlas del archivo local y verificar la conexión al reiniciar la API.~~ — Done · 17/12/2026
+
+- [x] ~~Ubicar DisabledMessagePublisher en Messaging/Disabled, junto a RabbitMq y Kafka, y dejar en DependencyInjection solo su registro.~~ — Done · 17/12/2026
+
+- [x] ~~Separar Application en UseCases, Ports y Common; agrupar los resultados de autenticación en Common/Results.~~ — Done · 16/12/2026
+
+- [x] ~~Mover IAuthenticateUser a Ports y separar los modelos de autenticación en archivos propios.~~ — Done · 16/12/2026
+
+- [x] ~~Preparar la carpeta Infrastructure/Messaging/Kafka junto a RabbitMq para una futura implementación.~~ — Done · 16/12/2026
+
+- [x] ~~Simplificar enviados y recibidos usando solo Message; eliminar ReceivedMessage y adaptar API y frontend.~~ — Done · 16/12/2026
+
+- [x] ~~Ubicar ReceivedMessage en Domain junto a Message y actualizar los casos de uso y el repositorio.~~ — Done · 16/12/2026
+
+- [x] ~~Agrupar las excepciones de Application en Common/Exceptions y actualizar las referencias de MessagingUnavailableException.~~ — Done · 16/12/2026
+
+- [x] ~~Organizar la mensajería en casos de uso PublishMessage, GetSentMessages y GetReceivedMessages; mover Message a Domain y hacer que los endpoints deleguen en Application.~~ — Done · 16/12/2026
 
 - [x] ~~Centralizar los registros de seguridad, repositorios y mensajería en DependencyInjection, separados en submétodos y con una sola llamada desde Program.~~ — Done · 16/12/2026
 
