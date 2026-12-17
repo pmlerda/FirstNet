@@ -1,4 +1,3 @@
-using FirstNet.Application.Authentication;
 using FirstNet.Application.Ports;
 using FirstNet.Domain;
 using FirstNet.Infrastructure;

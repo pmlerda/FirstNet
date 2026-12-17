@@ -39,15 +39,14 @@ export async function login(username: string, password: string): Promise<User> {
 }
 export async function logout(): Promise<void> { await post('/auth/logout') }
 
-export type DemoMessage = { id: string; text: string; sender: string; sentAt: string }
-export type ReceivedMessage = { message: DemoMessage; receivedAt: string }
-export async function publishMessage(text: string): Promise<DemoMessage> {
+export type Message = { id: string; text: string; sender: string; sentAt: string }
+export async function publishMessage(text: string): Promise<Message> {
   return (await post('/messages/', { text })).json()
 }
-export async function receivedMessages(signal?: AbortSignal): Promise<ReceivedMessage[]> {
+export async function receivedMessages(signal?: AbortSignal): Promise<Message[]> {
   return (await request('/messages/received', { signal })).json()
 }
 
-export async function sentMessages(signal?: AbortSignal): Promise<ReceivedMessage[]> {
+export async function sentMessages(signal?: AbortSignal): Promise<Message[]> {
   return (await request('/messages/sent', { signal })).json()
 }

@@ -3,6 +3,7 @@
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>5a8eadf0-19a2-45d3-925a-d28fc63ceb8a</UserSecretsId>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../FirstNet.Application/FirstNet.Application.csproj" />

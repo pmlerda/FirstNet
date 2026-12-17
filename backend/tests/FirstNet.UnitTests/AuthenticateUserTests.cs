@@ -1,4 +1,5 @@
-using FirstNet.Application.Authentication;
+using FirstNet.Application.UseCases.Authentication;
+using FirstNet.Application.Common.Results;
 using FirstNet.Application.Ports;
 using FirstNet.Domain;
 using Xunit;

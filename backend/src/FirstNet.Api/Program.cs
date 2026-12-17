@@ -1,5 +1,6 @@
+using FirstNet.Application.UseCases.Authentication;
+using FirstNet.Application.Ports;
 using FirstNet.Api.Endpoints;
-using FirstNet.Application.Authentication;
 using FirstNet.Infrastructure;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication.Cookies;

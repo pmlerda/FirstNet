@@ -59,10 +59,11 @@ Mantener actualizada esta memoria y los README cuando cambien estas decisiones.
 El usuario eligió MongoDB Atlas Free como primer destino, con frontend y API
 locales. En feature/atlas-local, appsettings.Development.json selecciona el
 adaptador MongoDb (MongoDB.Driver) y usa las cuentas existentes de FirstNet/Users.
-La inicialización local del esquema está desactivada. La conexión real se conserva temporalmente en ese archivo local para la demo,
-excluido de Git mediante .gitignore. Se versiona solo un ejemplo sin credenciales.
-El usuario indicó que cambiará la contraseña posteriormente. Pendiente retirar
-la credencial del archivo y pasarla a User Secrets al realizar esa rotación.
+La inicialización local del esquema está desactivada. Desde el 17/12/2026 las
+conexiones de Atlas y CloudAMQP viven en .NET User Secrets para FirstNet.Api,
+fuera del repositorio; se quitaron del archivo local ignorado. El proyecto API
+incluye UserSecretsId y WebApplication.CreateBuilder carga los secretos en Development.
+La rotación de las credenciales compartidas sigue pendiente por decisión del usuario.
 Conectividad real con Atlas verificada: el backend arrancó en Development,
 la inicialización finalizó y health, login admin/admin y consulta de sesión
 respondieron HTTP 200. API local: http://localhost:5080.
@@ -142,10 +143,10 @@ autorización expresa del usuario.
 ## Mensajería: 15/12/2026
 
 Integración local con CloudAMQP mediante RabbitMQ.Client 7.3.1 (AMQP 0-9-1).
-Puertos IMessagePublisher/IMessageRepository y caso de uso PublishDemoMessage en
+Puertos IMessagePublisher/IMessageRepository y caso de uso PublishMessage en
 Application; adaptadores, conexión y consumidor en Infrastructure/Messaging.
 Activar Messaging:Enabled y ConnectionStrings:RabbitMq; la conexión real vive
-solo en appsettings.Development.json ignorado. Fuera de localhost exigir AMQPS.
+en User Secrets, no en appsettings.Development.json. Fuera de localhost exigir AMQPS.
 La configuración versionada desactiva mensajería por defecto.
 Link 2 publica y muestra los mensajes consumidos del usuario actual. Endpoints
 /api/messages/ (POST, sesión y CSRF) y /api/messages/received (GET, sesión).
@@ -315,3 +316,63 @@ Pablo autorizó commit, publicación y merge de estos ajustes a develop, mediant
 PR y con CI verde. Esta autorización reemplaza la espera anterior solo para esta
 entrega: usuarios iniciales en memoria, repositorio de mensajes y registros
 centralizados en DependencyInjection. No autoriza merges futuros.
+
+## Casos de uso de Application: 16/12/2026
+
+Organizar Application por funcionalidad con clases por acción: AuthenticateUser,
+PublishMessage, GetSentMessages y GetReceivedMessages. Los endpoints llaman a los
+casos de uso y no consultan directamente los repositorios. Las consultas en memoria
+usan Execute síncrono y la publicación ExecuteAsync. Message pertenece a Domain;
+Message es el único modelo de mensaje en Domain. MessagingUnavailableException
+está en Application/Common/Exceptions. No usar nombres DemoMessage
+ni PublishDemoMessage. Mantener el registro de mensajería y sus casos de uso dentro
+de DependencyInjection. Cambios locales hasta una nueva autorización de entrega.
+
+Las excepciones propias de Application se agrupan en Common/Exceptions;
+MessagingUnavailableException usa el namespace FirstNet.Application.Common.Exceptions.
+No crear un proyecto compartido adicional para este cambio.
+
+Por decisión de Pablo se eliminó ReceivedMessage: usar solo Domain.Message para
+publicar, almacenar y consultar. Enviados/recibidos se distinguen por remitente.
+Se eliminó ReceivedAt. La API devuelve listas planas de Message y React usa sentAt
+en ambas columnas. Application conserva casos de uso y Common/Exceptions.
+
+Infrastructure/Messaging/Kafka existe junto a RabbitMq como carpeta reservada
+por pedido de Pablo. Contiene solo .gitkeep: Kafka no está implementado ni registrado.
+
+IAuthenticateUser es un puerto de entrada y se ubica en Application/Ports.
+AuthenticateUser se ubica en UseCases/Authentication. Los modelos AuthenticationStatus,
+AuthenticationResult y AuthenticatedUser se ubican en Common/Results, en archivos propios.
+
+## Organización de Application por responsabilidad: 16/12/2026
+
+UseCases/Authentication contiene AuthenticateUser; UseCases/Messaging contiene
+PublishMessage, GetSentMessages y GetReceivedMessages. Ports contiene los contratos.
+Common/Results contiene AuthenticationResult, AuthenticationStatus y AuthenticatedUser,
+que son resultados de aplicación sin el hash de contraseña. Common/Exceptions contiene
+las excepciones. Message y User son modelos de Domain. Los namespaces reflejan las
+carpetas. Mantener cambios locales hasta nueva autorización de PR/merge.
+
+## Publicador deshabilitado: 17/12/2026
+
+DisabledMessagePublisher vive en Infrastructure/Messaging/Disabled/DisabledMessagePublisher.cs, implementa
+IMessagePublisher y rechaza publicaciones con MessagingUnavailableException.
+DependencyInjection solo lo registra cuando Messaging:Enabled=false; no debe
+contener esta implementación como clase anidada. No simula envíos exitosos.
+
+## Conexiones en User Secrets: 17/12/2026
+
+Pablo acotó el trabajo a mover las conexiones, sin rotarlas todavía. Se guardaron
+ConnectionStrings:MongoDb y ConnectionStrings:RabbitMq con dotnet user-secrets
+mediante entrada estándar, sin imprimir valores ni incluirlos en argumentos.
+Se verificó la copia antes de eliminarlas del appsettings.Development.json local.
+La API reiniciada cargó los secretos en Development y conectó con Atlas y RabbitMQ.
+Nunca usar user-secrets list en salidas visibles: muestra las credenciales.
+User Secrets es almacenamiento local de desarrollo, no una bóveda de producción.
+
+## Entrega de organización de Application y secretos: 17/12/2026
+
+Pablo autorizó commit, publicación de PR y merge a develop con CI verde para
+los cambios pendientes: UseCases/Ports/Common, Message único, adaptadores de
+mensajería Disabled/Kafka, User Secrets y actualización de bitácora. La autorización
+reemplaza la espera local para esta entrega; no habilita merges futuros.

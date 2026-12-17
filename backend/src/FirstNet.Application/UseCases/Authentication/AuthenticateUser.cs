@@ -1,5 +1,6 @@
+using FirstNet.Application.Common.Results;
 using FirstNet.Application.Ports;
-namespace FirstNet.Application.Authentication;
+namespace FirstNet.Application.UseCases.Authentication;
 
 public sealed class AuthenticateUser(IUserRepository users, IPasswordService passwords) : IAuthenticateUser
 {

@@ -115,9 +115,9 @@ revisar la compilación local; no es un servidor para publicar en producción.
 El adaptador `MongoDb` usa MongoDB.Driver y también permite conectar con Atlas.
 Para activar Atlas localmente, copiá
 `backend/src/FirstNet.Api/appsettings.Development.example.json` como
-`backend/src/FirstNet.Api/appsettings.Development.json` y reemplazá la conexión de
-muestra por la de tu clúster. El archivo real está excluido de Git; nunca lo subas.
-Como alternativa recomendada, guardá la conexión en .NET User Secrets.
+`backend/src/FirstNet.Api/appsettings.Development.json`. Conservá allí las opciones
+de desarrollo y guardá `ConnectionStrings:MongoDb` en User Secrets del proyecto API.
+No guardar conexiones reales en el archivo ni subirlas a Git.
 
 En Atlas necesitás un usuario de base de datos y permitir tu IP actual.
 El ejemplo selecciona MongoDb sin inicializar el esquema ni crear usuarios.
@@ -138,8 +138,8 @@ conexión de CloudAMQP al navegador.
 
 La mensajería está deshabilitada por defecto. Para habilitarla localmente,
 configurar `Messaging:Enabled=true`, `Messaging:RabbitMq:QueueName=firstnet.demo.messages`
-y `ConnectionStrings:RabbitMq` con la URL AMQPS del broker. Usar User Secrets o el
-archivo local ignorado `appsettings.Development.json`, nunca archivos versionados.
+y `ConnectionStrings:RabbitMq` con la URL AMQPS del broker. Usar User Secrets para la conexión; conservar las opciones no secretas en el
+archivo local ignorado `appsettings.Development.json`, nunca credenciales en archivos versionados.
 Reiniciar el backend y abrir Home → Mensajes en http://localhost:5173.
 
 La API publica mensajes persistentes con confirmación de RabbitMQ. Un consumidor
@@ -171,3 +171,13 @@ La versión simple de Mensajes envía al resto de los usuarios sin distinguir ro
 No persiste mensajes en una base de datos: todos los listados pertenecen a la misma
 instancia local y se vacían al reiniciar. El formulario aparece arriba y debajo se
 muestran Enviados y Recibidos en dos columnas, apiladas en pantallas pequeñas.
+
+## Conexiones locales con User Secrets
+
+`FirstNet.Api.csproj` incluye `UserSecretsId`. Las claves `ConnectionStrings:MongoDb`
+y `ConnectionStrings:RabbitMq` se guardan fuera del repositorio en User Secrets.
+ASP.NET Core las carga automáticamente en Development al ejecutar la API con su
+perfil local. `appsettings.Development.json` conserva proveedor y opciones de
+mensajería, sin las conexiones reales. Cada colaborador configura sus propios
+secretos; no se transfieren por Git. User Secrets es para desarrollo y no cifra
+los valores. La rotación de las credenciales actuales sigue pendiente.
