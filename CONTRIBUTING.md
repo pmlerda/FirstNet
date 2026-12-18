@@ -59,7 +59,9 @@ Create a merge commit. Evitar squash/rebase para conservar la relación entre ra
 
 El workflow de publicación vuelve a compilar y ejecutar los tests sobre el commit
 integrado. Si todo pasa, crea v1.0.0 sobre ese commit y una GitHub Release con notas.
-Si la compilación, tests o reglas fallan, no publica la versión. No despliega la web.
+Si la compilación, tests o reglas fallan, no publica la versión. El despliegue en
+Render se ejecuta después de publicar solo si RENDER_SERVICE_URL está configurada;
+ver docs/RENDER.md. VERSION debe coincidir con el número de release/hotfix.
 Si la etiqueta existe en otro commit, falla y no la mueve. Un reintento de la misma
 publicación es idempotente. No hace falta un token personal: usa GITHUB_TOKEN.
 
@@ -98,3 +100,7 @@ La rama debe estar actualizada antes de fusionar. Se bloquean push directo,
 force push y eliminación. Se requieren cero aprobaciones de revisión por decisión
 de Pablo, para permitirle fusionar sus propias PR. Auto-merge está deshabilitado.
 Solo se permiten merge commits: este Git Flow no usa historial lineal.
+
+Para cada release/hotfix, actualizar VERSION al número de su rama. La publicación
+rechaza discrepancias. El job de Render usa el mismo commit integrado y verifica
+la versión publicada, según [docs/RENDER.md](docs/RENDER.md).

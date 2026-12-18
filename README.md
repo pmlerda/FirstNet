@@ -181,3 +181,10 @@ perfil local. `appsettings.Development.json` conserva proveedor y opciones de
 mensajería, sin las conexiones reales. Cada colaborador configura sus propios
 secretos; no se transfieren por Git. User Secrets es para desarrollo y no cifra
 los valores. La rotación de las credenciales actuales sigue pendiente.
+
+## Despliegue en Render desde releases
+
+Preparación y pasos de configuración en [docs/RENDER.md](docs/RENDER.md).
+React y la API se publican juntos mediante Docker. El workflow de releases puede
+desplegar el commit exacto después de publicar la versión; requiere configurar
+el servicio de Render, su deploy hook secreto y RENDER_SERVICE_URL.

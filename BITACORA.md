@@ -15,10 +15,9 @@
 
 ### Infraestructura y despliegue
 
-- [ ] Elegir un hosting gratuito, preferentemente sin tarjeta.
 - [ ] Publicar la aplicación con HTTPS y Atlas para acceder desde la web.
 - [ ] Configurar en el hosting ConnectionStrings__MongoDb y ConnectionStrings__RabbitMq mediante variables de entorno y comprobar ambas conexiones; User Secrets queda solo para desarrollo local.
-- [ ] Automatizar el despliegue con la CI y el flujo de versiones.
+- [ ] Verificar Docker en CI y completar el despliegue automático de releases en Render con el servicio y sus secretos configurados.
 
 ### Inteligencia artificial
 
@@ -30,6 +29,8 @@
 - [ ] Definir permisos, límites de uso e historial del chat y probar la calidad de sus respuestas.
 
 ## Done
+
+- [x] ~~Elegir Render Free y preparar Docker, la configuración del servicio y el pipeline de despliegue del commit de cada release.~~ — Done · 18/12/2026
 
 - [x] ~~Hacer público el repositorio y proteger develop y main: PR y CI verde obligatorias, sin bypass, borrado ni force push; cero aprobaciones requeridas.~~ — Done · 17/12/2026
 

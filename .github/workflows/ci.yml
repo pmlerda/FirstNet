@@ -32,7 +32,7 @@ jobs:
           package-manager-cache: false
 
       - name: Probar las reglas de Git Flow y versiones
-        run: node --test .github/scripts/gitflow.test.mjs .github/scripts/publish-release.test.mjs
+        run: node --test .github/scripts/*.test.mjs
 
       - name: Validar origen y destino de la pull request
         run: node .github/scripts/gitflow.mjs
@@ -116,3 +116,25 @@ jobs:
 
       - name: Verificar TypeScript y compilar frontend
         run: npm run build
+
+  container:
+    name: Docker - compilacion y arranque
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Compilar imagen de React y .NET
+        run: docker build --build-arg RENDER_GIT_COMMIT="$GITHUB_SHA" -t firstnet:test .
+      - name: Verificar el contenedor sin servicios cloud
+        run: |
+          docker run -d --name firstnet-test -p 8080:8080 -e RENDER=true -e RENDER_EXTERNAL_HOSTNAME=localhost firstnet:test
+          trap 'docker logs firstnet-test; docker rm -f firstnet-test' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://localhost:8080/api/health; then break; fi
+            sleep 2
+          done
+          curl --fail --silent http://localhost:8080/ | grep -q '<div id="root">'
+          curl --fail --silent http://localhost:8080/api/version | grep -q "$GITHUB_SHA"
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://localhost:8080/api/unknown)" = 404

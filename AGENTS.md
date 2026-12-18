@@ -398,3 +398,21 @@ No añadir reglas de aprobación ni CODEOWNERS obligatorio sin nueva instrucció
 Pablo autorizó commit, publicación de PR y merge a develop con CI verde para
 BITACORA.md, CONTRIBUTING.md y esta memoria sobre el repositorio público, el
 ruleset activo y cero aprobaciones. La autorización es puntual para esta entrega.
+
+## Preparación de Render: 18/12/2026
+
+Pablo eligió Render Free y autorizó comenzar la preparación del plan de despliegue
+desde releases. Docker compila React + .NET en un servicio; render.yaml usa main
+y autoDeployTrigger off. VERSION debe coincidir con release/hotfix. release.yml
+encadena deploy después de publicar usando ref=SHA y verifica /api/version + health.
+El deploy se habilita con vars.RENDER_SERVICE_URL y secrets.RENDER_DEPLOY_HOOK_URL.
+Sin la variable se omite para permitir configurar la primera release. No hay
+servicio ni despliegue cloud verificados todavía; faltan cuenta/conexión y primer
+release. No marcar despliegue como Done hasta comprobarlo realmente.
+La API sirve wwwroot; reconoce PORT y AllowedHosts del hostname de Render. Solo
+RENDER=true aplica el esquema HTTPS del ingreso TLS administrado de Render; no
+acepta X-Forwarded-For del visitante ni habilita confianza global de proxies.
+Prueba local Production con InMemory, React, Secure/CSRF y versión aprobada.
+Docker no está instalado localmente: su build/arranque debe validarse con el nuevo
+job de CI. No se autorizaron merges nuevos ni la creación de una release todavía.
+Guía operativa en docs/RENDER.md.
