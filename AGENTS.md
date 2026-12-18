@@ -413,6 +413,18 @@ La API sirve wwwroot; reconoce PORT y AllowedHosts del hostname de Render. Solo
 RENDER=true aplica el esquema HTTPS del ingreso TLS administrado de Render; no
 acepta X-Forwarded-For del visitante ni habilita confianza global de proxies.
 Prueba local Production con InMemory, React, Secure/CSRF y versión aprobada.
-Docker no está instalado localmente: su build/arranque debe validarse con el nuevo
-job de CI. No se autorizaron merges nuevos ni la creación de una release todavía.
+Docker no está instalado localmente: el build/arranque pasó en GitHub Actions.
+La autorización y el estado actual de la release se detallan en la siguiente sección.
 Guía operativa en docs/RENDER.md.
+
+## Primera release preparada: 18/12/2026
+
+Pablo tiene una cuenta independiente en Render (no usó GitHub para iniciar sesión).
+El repositorio es público y puede conectarse a Render por URL sin vincular el login.
+Autorizó fusionar PR #12 a develop y preparar release/1.0.0. PR #12 fue fusionada
+con backend, frontend, Git Flow y Docker en verde; merge 1d4312dd1944518fb750fde96ac13978aa69ff06.
+Release/1.0.0 nació de ese merge; VERSION=1.0.0. Se prepara su PR a main con esta
+actualización documental. La publicación de v1.0.0 y la creación del servicio Render
+siguen pendientes: no afirmar que exista una release ni un despliegue cloud.
+No fusionar la PR a main sin autorización explícita. Tras publicarla, devolver
+la misma release a develop; no borrar la rama antes de esa integración.
