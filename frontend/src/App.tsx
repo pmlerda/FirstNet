@@ -2,6 +2,13 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { currentUser, login, logout } from './api'
 import type { User } from './api'
+import MessagesPanel from './MessagesPanel'
+import AssistantPage from './AssistantPage'
+import Navigation, { navigationItems } from './Navigation'
+
+function sectionFromHash() {
+  return navigationItems.find(item => window.location.hash === `#link-${item.id}`)?.id ?? 1
+}
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null)
@@ -11,6 +18,7 @@ export default function App() {
   const [password, setPassword] = useState('')
   const [visible, setVisible] = useState(false)
   const [error, setError] = useState('')
+  const [section, setSection] = useState(sectionFromHash)
 
   useEffect(() => {
     let active = true
@@ -19,6 +27,17 @@ export default function App() {
       .finally(() => { if (active) setChecking(false) })
     return () => { active = false }
   }, [])
+
+  useEffect(() => {
+    const updateSection = () => setSection(sectionFromHash())
+    window.addEventListener('hashchange', updateSection)
+    return () => window.removeEventListener('hashchange', updateSection)
+  }, [])
+
+  function navigate(destination: number) {
+    setSection(destination)
+    window.location.hash = destination === 1 ? 'home' : `link-${destination}`
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -38,36 +57,49 @@ export default function App() {
       setUsername('')
       setPassword('')
       setVisible(false)
+      navigate(1)
     } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo cerrar sesión.') }
     finally { setBusy(false) }
   }
 
+  if (!checking && user) return <div className="dashboard">
+    <header className="dashboard-header">
+      <a className="campus-name" href="#home" onClick={event => { event.preventDefault(); navigate(1) }}>Cátedra <span>Análisis de Sistemas 2k6</span></a>
+      <Navigation section={section} onNavigate={navigate} onSignOut={signOut} signingOut={busy} username={user.username} />
+    </header>
+    <main className="dashboard-main" id="main-content">
+      {section === 1 && <div className="dashboard-greeting"><span className="eyebrow">NUESTRO ESPACIO DE APRENDIZAJE</span></div>}
+      {error && <p className="error" role="alert">{error}</p>}
+      {section === 1 ? <section className="collaboration" aria-labelledby="collaboration-title">
+        <span className="eyebrow">TRABAJO PRÁCTICO INTEGRADOR · 2K6</span>
+        <h1 id="collaboration-title">Del análisis a un proyecto<br /><em>que construimos juntos.</em></h1>
+        <p>Durante el año desarrollaremos el <strong>Trabajo Práctico Integrador de Análisis de Sistemas 2K6</strong>. A partir de un proyecto que iremos definiendo, trabajaremos en sus casos de uso, plantillas, prototipos y diagramas de clases para transformar una necesidad en una propuesta de solución.</p>
+        <p>Como desafío de la entrega final, buscaremos llevar parte de ese análisis al código: cada equipo podrá proponer e implementar una funcionalidad y contribuir a este proyecto de forma colaborativa mediante GitHub.</p>
+        <p>También contaremos con una guía para trabajar con agentes de inteligencia artificial: cómo preparar una propuesta, desarrollar una funcionalidad basada en el análisis realizado y presentar una <em>pull request</em> para su revisión e integración.</p>
+        <p className="collaboration-motto">Analizar, construir y compartir: cada aporte será parte del aprendizaje de todos.</p>
+        <div className="collaboration-actions">
+          <div className="guide-preview"><a className="guide-text-link" role="link" aria-disabled="true" aria-describedby="guide-availability">Guía para contribuir con IA</a><span id="guide-availability" className="assistant-status">Próximamente</span></div>
+        </div>
+      </section> : section === 2 ? <MessagesPanel key={user.username} /> : <AssistantPage />}
+    </main>
+    <footer className="dashboard-footer"><span>UTN · Trabajo práctico integrador 2k6</span><span>Aprender haciendo. Crecer compartiendo.</span></footer>
+  </div>
+
   return <main className="layout">
-    <section className="story" aria-label="FirstNet">
-      <a className="brand" href="/" aria-label="FirstNet, inicio"><span className="brand-icon">F.</span> FirstNet</a>
+    <section className="story" aria-label="Presentación del proyecto">
       <div className="story-content">
-        <span className="eyebrow">TU PRÓXIMO PASO</span>
-        <h1>Todo empieza<br />con una<br /><em>conexión.</em></h1>
+        <h1>Cátedra<br />Análisis de<br /><em>Sistemas 2k6.</em></h1>
         <p>Un espacio para aprender, construir<br className="desktop" /> y transformar ideas en proyectos.</p>
-        <div className="orbit" aria-hidden="true"><span /><span /><span /><b>F</b></div>
+        <div className="orbit" aria-hidden="true"><span /><span /><span /></div>
       </div>
-      <footer><span>UTN · Trabajo práctico</span><span>01 / Acceso</span></footer>
+      <footer><span>UTN · Trabajo práctico integrador 2k6</span><span>01 / Acceso</span></footer>
     </section>
 
     <section className="access" aria-label="Acceso a la cuenta">
       <div className="top-note">PROYECTO ACADÉMICO <span>●</span></div>
       <div className="card">
-        {checking ? <p role="status">Comprobando tu sesión…</p> : user ? <>
-          <div className="welcome-icon" aria-hidden="true">✓</div>
-          <span className="eyebrow">SESIÓN INICIADA</span>
-          <h2>Hola, {user.username}<span className="accent">.</span></h2>
-          <p className="subtitle">Ya estás dentro. Este es el inicio de tu proyecto.</p>
-          <dl className="profile"><div><dt>Usuario</dt><dd>{user.username}</dd></div><div><dt>Rol</dt><dd>{user.role}</dd></div></dl>
-          {error && <p className="error" role="alert">{error}</p>}
-          <button className="primary" onClick={signOut} disabled={busy}>{busy ? 'Cerrando sesión…' : 'Cerrar sesión'}<span aria-hidden="true">↗</span></button>
-        </> : <>
-          <span className="eyebrow">BIENVENIDO A FIRSTNET</span>
-          <h2>Volvé a conectar<span className="accent">.</span></h2>
+        {checking ? <p role="status">Comprobando tu sesión…</p> : <>
+          <span className="eyebrow">BIENVENIDO</span>
           <p className="subtitle">Ingresá tus datos para acceder a tu espacio.</p>
           <form onSubmit={submit} aria-busy={busy}>
             <label htmlFor="username">Usuario</label>
@@ -77,10 +109,9 @@ export default function App() {
             {error && <p className="error" role="alert">{error}</p>}
             <button className="primary" type="submit" disabled={busy}>{busy ? 'Ingresando…' : 'Iniciar sesión'}<span aria-hidden="true">↗</span></button>
           </form>
-          <div className="demo"><span className="demo-mark" aria-hidden="true">i</span><p>Cuenta de demostración<br /><strong>admin</strong><span className="divider">/</span><strong>admin</strong></p></div>
         </>}
       </div>
-      <footer>FirstNet <span>·</span> Aprender haciendo.</footer>
+      <footer>Aprender haciendo.</footer>
     </section>
   </main>
 }

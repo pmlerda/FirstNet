@@ -1,7 +1,9 @@
-using FirstNet.Application.Authentication;
+using FirstNet.Application.UseCases.Authentication;
+using FirstNet.Application.Common.Results;
 using FirstNet.Application.Ports;
 using FirstNet.Infrastructure;
-using FirstNet.Infrastructure.Persistence;
+using FirstNet.Infrastructure.Repository.InMemory;
+using FirstNet.Infrastructure.Repository.Sqlite;
 using FirstNet.Infrastructure.Security;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -12,25 +14,29 @@ namespace FirstNet.IntegrationTests;
 
 public sealed class PersistenceTests
 {
-    [Fact]
-    public async Task In_memory_demo_uses_a_hash_and_exact_username()
+    [Theory]
+    [InlineData("admin", "admin", "Administrador")]
+    [InlineData("alumno", "2k6", "Alumno")]
+    public async Task In_memory_demo_uses_a_hash_and_exact_username(string username, string password, string role)
     {
         var passwords = new AspNetPasswordService();
         var repo = new InMemoryUserRepository(passwords);
-        var user = (await repo.FindByUsernameAsync("admin"))!;
-        Assert.NotEqual("admin", user.PasswordHash);
-        Assert.True(passwords.Verify(user, "admin"));
+        var user = (await repo.FindByUsernameAsync(username))!;
+        Assert.NotEqual(username, user.PasswordHash);
+        Assert.Equal(role, user.Role);
+        Assert.True(passwords.Verify(user, password));
         Assert.False(passwords.Verify(user, "wrong"));
-        Assert.Null(await repo.FindByUsernameAsync("Admin"));
+        Assert.Null(await repo.FindByUsernameAsync(username.ToUpperInvariant()));
         Assert.Null(await repo.FindByUsernameAsync("unknown"));
     }
 
     [Fact]
-    public void Same_password_gets_different_salted_hashes()
+    public async Task In_memory_instances_initialize_independently_with_salted_hashes()
     {
         var passwords = new AspNetPasswordService();
-        var first = DemoUser.Create(passwords);
-        var second = DemoUser.Create(passwords);
+        var first = (await new InMemoryUserRepository(passwords).FindByUsernameAsync("admin"))!;
+        var second = (await new InMemoryUserRepository(passwords).FindByUsernameAsync("admin"))!;
+        Assert.Equal(first.Id, second.Id);
         Assert.NotEqual(first.PasswordHash, second.PasswordHash);
         Assert.True(passwords.Verify(first, "admin"));
         Assert.True(passwords.Verify(second, "admin"));
@@ -47,11 +53,11 @@ public sealed class PersistenceTests
         {
             await writer.Database.MigrateAsync();
             Assert.False(writer.Database.HasPendingModelChanges());
-            writer.Users.Add(UserRow.FromDomain(DemoUser.Create(passwords)));
+            writer.Users.Add(UserRow.FromDomain(TestUsers.CreateAdmin(passwords)));
             await writer.SaveChangesAsync();
         }
         await using var reader = new FirstNetDbContext(options);
-        var repo = new EfUserRepository(reader);
+        var repo = new SqliteUserRepository(reader);
         var result = await new AuthenticateUser(repo, passwords).ExecuteAsync("admin", "admin");
         Assert.Equal(AuthenticationStatus.Success, result.Status);
         Assert.Equal("admin", result.User!.Username);
@@ -68,7 +74,7 @@ public sealed class PersistenceTests
         await connection.OpenAsync();
         await using var db = new FirstNetDbContext(new DbContextOptionsBuilder<FirstNetDbContext>().UseSqlite(connection).Options);
         await db.Database.MigrateAsync();
-        var user = DemoUser.Create(new AspNetPasswordService());
+        var user = TestUsers.CreateAdmin(new AspNetPasswordService());
         db.Users.Add(UserRow.FromDomain(user));
         await db.SaveChangesAsync();
         db.Users.Add(UserRow.FromDomain(user with { Id = Guid.NewGuid() }));
@@ -90,7 +96,7 @@ public sealed class PersistenceTests
     }
 
     [Fact]
-    public async Task Database_initialization_is_opt_in_and_demo_seed_is_idempotent()
+    public async Task Database_initialization_only_migrates_and_never_creates_or_changes_users()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
         await connection.OpenAsync();
@@ -99,12 +105,12 @@ public sealed class PersistenceTests
             ["Persistence:Provider"] = "Sqlite",
             ["ConnectionStrings:FirstNet"] = "Data Source=:memory:",
             ["Persistence:ApplyMigrations"] = "true",
+            // Una configuración vieja tampoco debe volver a activar la carga de usuarios.
             ["Persistence:SeedDemoUser"] = "true"
         });
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddFirstNetInfrastructure(configuration);
-        // Mantener una conexión SQLite abierta conserva la base aislada del test.
         services.AddDbContext<FirstNetDbContext>(options => options.UseSqlite(connection));
         await using var provider = services.BuildServiceProvider();
         await Assert.ThrowsAsync<InvalidOperationException>(() => provider.InitializeFirstNetDatabaseAsync(configuration, false));
@@ -112,8 +118,13 @@ public sealed class PersistenceTests
         await provider.InitializeFirstNetDatabaseAsync(configuration, true);
         await using var scope = provider.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<FirstNetDbContext>();
-        Assert.Equal(1, await db.Users.CountAsync());
-        Assert.True(new AspNetPasswordService().Verify((await db.Users.SingleAsync()).ToDomain(), "admin"));
+        Assert.Equal(0, await db.Users.CountAsync());
+        var original = TestUsers.CreateAdmin(new AspNetPasswordService()) with { Role = "Rol existente" };
+        db.Users.Add(UserRow.FromDomain(original));
+        await db.SaveChangesAsync();
+        await provider.InitializeFirstNetDatabaseAsync(configuration, true);
+        db.ChangeTracker.Clear();
+        Assert.Equal(original, (await db.Users.SingleAsync()).ToDomain());
     }
 
     private static IConfiguration Config(Dictionary<string, string?> values) =>

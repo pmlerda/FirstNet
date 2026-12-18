@@ -1,5 +1,5 @@
 using FirstNet.Domain;
-namespace FirstNet.Infrastructure.Persistence;
+namespace FirstNet.Infrastructure.Repository.Sqlite;
 
 // Modelo de persistencia separado de la entidad del dominio.
 public sealed class UserRow

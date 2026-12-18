@@ -1,0 +1,93 @@
+name: Publicar version Git Flow
+
+on:
+  pull_request:
+    branches: [main]
+    types: [closed]
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Validar version integrada
+    if: github.event.pull_request.merged == true && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.flow.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - name: Comprobar Git Flow y obtener version
+        id: flow
+        run: node .github/scripts/gitflow.mjs
+      - name: Verificar VERSION de la release
+        env:
+          RELEASE_VERSION: ${{ steps.flow.outputs.version }}
+        run: test "$(cat VERSION)" = "$RELEASE_VERSION"
+
+  verificar:
+    name: Verificar commit integrado antes de publicar
+    needs: version
+    uses: ./.github/workflows/ci.yml
+
+  publicar:
+    name: Crear etiqueta y GitHub Release
+    needs: [version, verificar]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      sha: ${{ steps.release.outputs.sha }}
+    concurrency:
+      group: release-v${{ needs.version.outputs.version }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          persist-credentials: false
+      - name: Publicar version sin mover etiquetas existentes
+        id: release
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const { publishRelease } = await import(process.env.GITHUB_WORKSPACE + '/.github/scripts/publish-release.mjs');
+            const result = await publishRelease({ github, context, core });
+            core.setOutput('tag', result.tag);
+            core.setOutput('sha', result.sha);
+
+  desplegar:
+    name: Desplegar release en Render
+    needs: [version, publicar]
+    if: vars.RENDER_SERVICE_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    concurrency:
+      group: render-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.publicar.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - name: Solicitar despliegue y comprobar version publicada
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          RENDER_SERVICE_URL: ${{ vars.RENDER_SERVICE_URL }}
+          RELEASE_SHA: ${{ needs.publicar.outputs.sha }}
+          RELEASE_VERSION: ${{ needs.version.outputs.version }}
+        run: node .github/scripts/deploy-render.mjs
