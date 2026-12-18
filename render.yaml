@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: firstnet-2k6
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeployTrigger: 'off'
+    healthCheckPath: /api/health
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: Persistence__Provider
+        value: MongoDb
+      - key: Persistence__ApplyMigrations
+        value: "false"
+      - key: Persistence__MongoDb__InitializeDatabase
+        value: "false"
+      - key: Messaging__Enabled
+        value: "true"
+      - key: ConnectionStrings__MongoDb
+        sync: false
+      - key: ConnectionStrings__RabbitMq
+        sync: false

@@ -7,6 +7,20 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 
 var builder = WebApplication.CreateBuilder(args);
+var onRender = string.Equals(builder.Configuration["RENDER"], "true", StringComparison.OrdinalIgnoreCase);
+if (onRender)
+{
+    var hostname = builder.Configuration["RENDER_EXTERNAL_HOSTNAME"];
+    if (string.IsNullOrWhiteSpace(hostname)) throw new InvalidOperationException("Falta RENDER_EXTERNAL_HOSTNAME.");
+    builder.Configuration["AllowedHosts"] = hostname + ";localhost;127.0.0.1";
+}
+var port = builder.Configuration["PORT"];
+if (!string.IsNullOrWhiteSpace(port))
+{
+    if (!int.TryParse(port, out var portNumber) || portNumber is < 1 or > 65535)
+        throw new InvalidOperationException("PORT debe ser un puerto válido.");
+    builder.WebHost.UseUrls($"http://0.0.0.0:{portNumber}");
+}
 builder.Services.AddScoped<IAuthenticateUser, AuthenticateUser>();
 builder.Services.AddFirstNetInfrastructure(builder.Configuration);
 
@@ -45,7 +59,13 @@ builder.Services.AddAntiforgery(options =>
 
 var app = builder.Build();
 await app.Services.InitializeFirstNetDatabaseAsync(app.Configuration, app.Environment.IsDevelopment());
-if (!app.Environment.IsDevelopment()) app.UseHttpsRedirection();
+if (onRender)
+{
+    // Render fuerza HTTPS en su entrada pública; el salto privado al contenedor usa HTTP.
+    // No se confía en X-Forwarded-For ni en cabeceras enviadas por el visitante.
+    app.Use((context, next) => { context.Request.Scheme = "https"; return next(context); });
+}
+else if (!app.Environment.IsDevelopment()) app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 app.Use(async (context, next) =>
@@ -55,6 +75,9 @@ app.Use(async (context, next) =>
     await next();
 });
 
+app.UseDefaultFiles();
+app.UseStaticFiles();
+app.MapDeploymentEndpoints();
 app.MapAuthEndpoints();
 app.MapMessageEndpoints();
 app.Run();
