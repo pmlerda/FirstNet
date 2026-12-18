@@ -2,8 +2,10 @@
 
 ## Estado
 
-La preparación vive en feature/render-release-deploy. No hay servicio cloud creado
-ni versión desplegada todavía. Se usa un solo Web Service Free con Docker: React
+La preparación de feature/render-release-deploy se integró a develop mediante
+la PR #12, con los cuatro jobs de CI aprobados, incluido Docker. Release/1.0.0
+está preparada para revisión e integración a main. No hay servicio cloud creado
+ni versión publicada o desplegada todavía. Se usa un solo Web Service Free con Docker: React
 se compila y copia a wwwroot de ASP.NET Core; la API conserva las rutas /api.
 
 ## Archivos
@@ -27,7 +29,10 @@ Devolver después la misma rama release a develop conforme CONTRIBUTING.md.
 
 ## 2. Crear el servicio una sola vez
 
-Crear una cuenta en https://dashboard.render.com. Conectar solo pmlerda/FirstNet.
+La cuenta de Render ya existe y usa un login independiente de GitHub.
+Se puede conectar https://github.com/pmlerda/FirstNet por Public Git Repository
+al crear el Web Service manual, sin usar GitHub para iniciar sesión.
+Si se usa la integración GitHub/Blueprint, limitar el acceso a pmlerda/FirstNet.
 Después de que main contenga estos archivos, elegir New > Blueprint y seleccionar
 el repositorio y render.yaml de main. Revisar que el plan sea Free antes de crear.
 
