@@ -68,10 +68,9 @@ export default function App() {
       <Navigation section={section} onNavigate={navigate} onSignOut={signOut} signingOut={busy} username={user.username} />
     </header>
     <main className="dashboard-main" id="main-content">
-      {section === 1 && <div className="dashboard-greeting"><span className="eyebrow">NUESTRO ESPACIO DE APRENDIZAJE</span></div>}
       {error && <p className="error" role="alert">{error}</p>}
       {section === 1 ? <section className="collaboration" aria-labelledby="collaboration-title">
-        <span className="eyebrow">TRABAJO PRÁCTICO INTEGRADOR · 2K6</span>
+        <span className="eyebrow">NUESTRO ESPACIO DE APRENDIZAJE · TRABAJO PRÁCTICO INTEGRADOR 2K6</span>
         <h1 id="collaboration-title">Del análisis a un proyecto<br /><em>que construimos juntos.</em></h1>
         <p>Durante el año desarrollaremos el <strong>Trabajo Práctico Integrador de Análisis de Sistemas 2K6</strong>. A partir de un proyecto que iremos definiendo, trabajaremos en sus casos de uso, plantillas, prototipos y diagramas de clases para transformar una necesidad en una propuesta de solución.</p>
         <p>Como desafío de la entrega final, buscaremos llevar parte de ese análisis al código: cada equipo podrá proponer e implementar una funcionalidad y contribuir a este proyecto de forma colaborativa mediante GitHub.</p>
@@ -105,7 +104,7 @@ export default function App() {
             <label htmlFor="username">Usuario</label>
             <input id="username" name="username" autoComplete="username" placeholder="Ingresá tu usuario" value={username} onChange={e => setUsername(e.target.value)} required maxLength={100} disabled={busy} />
             <label htmlFor="password">Contraseña</label>
-            <div className="password-field"><input id="password" name="password" type={visible ? 'text' : 'password'} autoComplete="current-password" placeholder="Ingresá tu contraseña" value={password} onChange={e => setPassword(e.target.value)} required maxLength={200} disabled={busy} /><button type="button" onClick={() => setVisible(!visible)} aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'} aria-pressed={visible}>{visible ? 'Ocultar' : 'Ver'}</button></div>
+            <div className="password-field"><input id="password" name="password" type={visible ? 'text' : 'password'} autoComplete="current-password" placeholder="Ingresá tu contraseña" value={password} onChange={e => setPassword(e.target.value)} required maxLength={200} disabled={busy} /><button type="button" onClick={() => setVisible(!visible)} aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'} aria-pressed={visible}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" />{visible && <path d="m3 3 18 18" />}</svg></button></div>
             {error && <p className="error" role="alert">{error}</p>}
             <button className="primary" type="submit" disabled={busy}>{busy ? 'Ingresando…' : 'Iniciar sesión'}<span aria-hidden="true">↗</span></button>
           </form>
