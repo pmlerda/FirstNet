@@ -4,8 +4,13 @@
 
 La preparación de feature/render-release-deploy se integró a develop mediante
 la PR #12, con los cuatro jobs de CI aprobados, incluido Docker. Release/1.0.0
-está preparada para revisión e integración a main. No hay servicio cloud creado
-ni versión publicada o desplegada todavía. Se usa un solo Web Service Free con Docker: React
+se publicó como v1.0.0 mediante la PR #13 a main y se devolvió a develop mediante
+la PR #14. La release apunta a 326998920241ecc924115e5d9c6681a3c23b2367.
+El servicio Free firstnet-2k6 está Live en https://firstnet-2k6.onrender.com.
+React, health, versión/commit y login de admin/alumno contra Atlas están verificados.
+Los rangos de salida de Render están autorizados en Atlas. El secreto del deploy
+hook y la variable de URL pública están configurados en GitHub Actions. Falta
+comprobar el despliegue automático con la siguiente release. Se usa un solo Web Service Free con Docker: React
 se compila y copia a wwwroot de ASP.NET Core; la API conserva las rutas /api.
 
 ## Archivos
@@ -133,3 +138,11 @@ Referencias: [Docker](https://render.com/docs/docker),
 [deploy hooks](https://render.com/docs/deploy-hooks),
 [servicios web y HTTPS](https://render.com/docs/web-services),
 [Blueprints](https://render.com/docs/blueprint-spec).
+
+## Copiar conexiones desde User Secrets
+
+Los valores del JSON pueden contener escapes Unicode: \u002B representa + y
+\u0026 representa &. En Render pegar la URI decodificada, no esos caracteres
+escritos literalmente, y sin las comillas del JSON. No publicar los valores en
+GitHub ni en el chat. En esta configuración se corrigió ese formato en Atlas;
+la credencial de CloudAMQP ya estaba bien formada y su consumidor conectó.

@@ -15,10 +15,7 @@
 
 ### Infraestructura y despliegue
 
-- [ ] Publicar la aplicación con HTTPS y Atlas para acceder desde la web.
-- [ ] Configurar en el hosting ConnectionStrings__MongoDb y ConnectionStrings__RabbitMq mediante variables de entorno y comprobar ambas conexiones; User Secrets queda solo para desarrollo local.
-- [ ] Publicar la primera GitHub Release v1.0.0 mediante la PR de release/1.0.0 a main y devolver la release a develop.
-- [ ] Crear el servicio gratuito en Render con la cuenta independiente y completar el despliegue automático de releases y sus secretos.
+- [ ] Verificar el flujo completo de PR, release v1.0.1 y despliegue automático en Render.
 
 ### Inteligencia artificial
 
@@ -30,6 +27,14 @@
 - [ ] Definir permisos, límites de uso e historial del chat y probar la calidad de sus respuestas.
 
 ## Done
+
+- [x] ~~Verificar login y sesión de admin/alumno en Render contra Atlas y configurar las conexiones y el hook de GitHub Actions.~~ — Done · 18/12/2026
+
+- [x] ~~Reemplazar Ver por un ojo accesible y unificar el encabezado de Nuestro propósito dentro del recuadro verde.~~ — Done · 19/12/2026
+
+- [x] ~~Crear firstnet-2k6 en Render Free y verificar React, health y versión 1.0.0 del commit publicado.~~ — Done · 18/12/2026
+
+- [x] ~~Publicar GitHub Release v1.0.0 mediante la PR #13 a main y devolver release/1.0.0 a develop mediante la PR #14, con CI verde.~~ — Done · 18/12/2026
 
 - [x] ~~Verificar la imagen Docker y los cuatro jobs de CI e integrar la preparación de Render a develop mediante la PR #12.~~ — Done · 18/12/2026
 
