@@ -428,3 +428,43 @@ actualización documental. La publicación de v1.0.0 y la creación del servicio
 siguen pendientes: no afirmar que exista una release ni un despliegue cloud.
 No fusionar la PR a main sin autorización explícita. Tras publicarla, devolver
 la misma release a develop; no borrar la rama antes de esa integración.
+
+## Versión 1.0.0 publicada: 18/12/2026
+
+Pablo autorizó fusionar PR #13, publicar v1.0.0 y continuar con Render. PR #13 se
+fusionó a main en 326998920241ecc924115e5d9c6681a3c23b2367. Workflow de publicación
+50270429570 aprobó sus verificaciones y creó la release no borrador v1.0.0 sobre
+ese commit. PR #14 devolvió la misma release a develop con CI verde; merge
+1a15ca9dfffe391eb69f2eadb2162127f4a26dce. No se borró la rama de release.
+Cuenta de Render independiente de GitHub, iniciada por el usuario. Se preparó
+un Web Service por Public Git Repository: pmlerda/FirstNet, name firstnet-2k6,
+Docker, main, Virginia, Free $0, health /api/health, Auto-Deploy Off. Se cargaron
+solo opciones no secretas; ConnectionStrings__MongoDb y ConnectionStrings__RabbitMq
+tienen sus campos preparados sin valores. Aún no se creó el servicio. El usuario
+debe completar las conexiones privadas desde User Secrets y ejecutar el primer
+deploy. Luego comprobar servicio/versión, permitir salidas de Render en Atlas y
+configurar el deploy hook en GitHub Actions sin exponer secretos.
+
+## Servicio Render creado y verificación parcial: 18/12/2026
+
+Pablo confirmó expresamente Deploy web service. Servicio firstnet-2k6 creado en
+Render Free, Virginia, Docker, main, Auto-Deploy Off. ID srv-dciga48u01pc73cq7jog.
+URL pública https://firstnet-2k6.onrender.com. Deploy inicial dep-dciga4ou01pc73cq7lfg
+del SHA 326998920241ecc924115e5d9c6681a3c23b2367. React, /api/health y /api/version
+(ver.1.0.0 + SHA exacto) respondieron correctamente.
+El login devolvió HTTP500: MongoDB.Driver rechazaba la URI porque el usuario copió
+desde JSON los escapes Unicode literales (\u002B y \u0026). Se corrigió únicamente
+el formato del valor existente en Render, sin modificar usuario/contraseña; Save
+and deploy creó dep-dcigd0flot8c73amusi0. Nuevo deploy Live y consumidor RabbitMQ
+activo en logs. Nunca imprimir valores de conexión ni hook.
+Atlas tiene activos los rangos 74.220.49.0/24 y 74.220.57.0/24 autorizados por Pablo.
+Login, sesión, consulta de mensajes y logout de admin/alumno verificados por HTTPS.
+RENDER_DEPLOY_HOOK_URL guardado como secreto y RENDER_SERVICE_URL como variable de
+GitHub Actions. No imprimir sus valores privados.
+
+## Ajustes y prueba completa de v1.0.1: 19/12/2026
+
+Pablo autorizó realizar autónomamente feature, PR, merges con CI verde, release
+v1.0.1 y despliegue automático en Render. Cambiar Ver por un ojo accesible y reunir
+Nuestro espacio de aprendizaje · Trabajo práctico integrador 2K6 dentro del recuadro
+verde. Pendiente comprobar la nueva versión real antes de marcar el flujo como Done.
