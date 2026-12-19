@@ -15,7 +15,6 @@
 
 ### Infraestructura y despliegue
 
-- [ ] Verificar el flujo completo de PR, release v1.0.1 y despliegue automático en Render.
 
 ### Inteligencia artificial
 
@@ -27,6 +26,8 @@
 - [ ] Definir permisos, límites de uso e historial del chat y probar la calidad de sus respuestas.
 
 ## Done
+
+- [x] ~~Verificar el flujo completo: PR #15 a develop, release v1.0.1 por PR #16 a main y despliegue automático en Render, con CI verde y ajustes comprobados en la web.~~ — Done · 19/12/2026
 
 - [x] ~~Verificar login y sesión de admin/alumno en Render contra Atlas y configurar las conexiones y el hook de GitHub Actions.~~ — Done · 18/12/2026
 

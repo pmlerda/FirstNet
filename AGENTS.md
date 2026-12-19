@@ -467,4 +467,9 @@ GitHub Actions. No imprimir sus valores privados.
 Pablo autorizó realizar autónomamente feature, PR, merges con CI verde, release
 v1.0.1 y despliegue automático en Render. Cambiar Ver por un ojo accesible y reunir
 Nuestro espacio de aprendizaje · Trabajo práctico integrador 2K6 dentro del recuadro
-verde. Pendiente comprobar la nueva versión real antes de marcar el flujo como Done.
+verde. Verificado: PR #15 -> develop (1ba5c9841742d3386a5a9a229d9c4782a4455980),
+PR #16 release/1.0.1 -> main (665efa63b9ce661e1d1a51e98ed186161df6c05b).
+Workflow 50481532403 publicó v1.0.1 y desplegó automáticamente en Render; todos
+sus jobs exitosos. /api/version devolvió 1.0.1 y SHA exacto. Comprobados desde
+la web el ojo, su alternancia, login de alumno y encabezado unificado sin texto
+fuera del recuadro. PR #17 devuelve la misma release a develop con estas notas.

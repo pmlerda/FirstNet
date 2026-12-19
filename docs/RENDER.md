@@ -9,8 +9,10 @@ la PR #14. La release apunta a 326998920241ecc924115e5d9c6681a3c23b2367.
 El servicio Free firstnet-2k6 está Live en https://firstnet-2k6.onrender.com.
 React, health, versión/commit y login de admin/alumno contra Atlas están verificados.
 Los rangos de salida de Render están autorizados en Atlas. El secreto del deploy
-hook y la variable de URL pública están configurados en GitHub Actions. Falta
-comprobar el despliegue automático con la siguiente release. Se usa un solo Web Service Free con Docker: React
+hook y la variable de URL pública están configurados en GitHub Actions. El despliegue automático quedó verificado el 19/12/2026 con v1.0.1:
+workflow 50481532403 completo en verde y /api/version devolviendo 1.0.1 con
+commit 665efa63b9ce661e1d1a51e98ed186161df6c05b. Login de alumno y ajustes
+visuales comprobados en el sitio publicado. Se usa un solo Web Service Free con Docker: React
 se compila y copia a wwwroot de ASP.NET Core; la API conserva las rutas /api.
 
 ## Archivos
