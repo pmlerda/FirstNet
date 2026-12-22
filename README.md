@@ -10,7 +10,6 @@ Las versiones se etiquetan como vX.Y.Z después de integrar una release/hotfix e
 y aprobar la CI. Ver [procedimiento y reglas](CONTRIBUTING.md).
 
 La memoria de decisiones e instrucciones está en [AGENTS.md](AGENTS.md).
-Las tareas pendientes y terminadas están en [BITACORA.md](BITACORA.md).
 Los tres repositorios y su configuración están documentados en [backend/README.md](backend/README.md#repositorios-de-usuarios).
 
 ## Abrir el proyecto
@@ -188,3 +187,8 @@ Preparación y pasos de configuración en [docs/RENDER.md](docs/RENDER.md).
 React y la API se publican juntos mediante Docker. El workflow de releases puede
 desplegar el commit exacto después de publicar la versión; requiere configurar
 el servicio de Render, su deploy hook secreto y RENDER_SERVICE_URL.
+
+## Primer laboratorio de IA
+
+La sección Enunciado del TPI consulta Groq mediante AskTpiAssistant y puertos de Application, usando el enunciado como contexto directo, sin RAG.
+Configuración y límites en [docs/GROQ.md](docs/GROQ.md). La clave se guarda en User Secrets.

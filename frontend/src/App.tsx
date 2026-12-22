@@ -79,7 +79,7 @@ export default function App() {
         <div className="collaboration-actions">
           <div className="guide-preview"><a className="guide-text-link" role="link" aria-disabled="true" aria-describedby="guide-availability">Guía para contribuir con IA</a><span id="guide-availability" className="assistant-status">Próximamente</span></div>
         </div>
-      </section> : section === 2 ? <MessagesPanel key={user.username} /> : <AssistantPage />}
+      </section> : section === 2 ? <MessagesPanel key={user.username} /> : <AssistantPage key={user.username} />}
     </main>
     <footer className="dashboard-footer"><span>UTN · Trabajo práctico integrador 2k6</span><span>Aprender haciendo. Crecer compartiendo.</span></footer>
   </div>

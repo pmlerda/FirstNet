@@ -50,3 +50,7 @@ export async function receivedMessages(signal?: AbortSignal): Promise<Message[]>
 export async function sentMessages(signal?: AbortSignal): Promise<Message[]> {
   return (await request('/messages/sent', { signal })).json()
 }
+
+export async function askTpiAssistant(question: string): Promise<{ answer: string }> {
+  return (await post('/assistant/tpi/ask', { question })).json()
+}
