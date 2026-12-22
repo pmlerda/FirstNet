@@ -1,3 +1,5 @@
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
 using FirstNet.Application.UseCases.Authentication;
 using FirstNet.Application.Ports;
 using FirstNet.Api.Endpoints;
@@ -48,6 +50,15 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         };
     });
 builder.Services.AddAuthorization();
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("assistant", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.User.Identity?.Name ?? "anonymous", _ => new FixedWindowRateLimiterOptions
+        { PermitLimit = 6, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+    options.OnRejected = async (context, token) => await context.HttpContext.Response.WriteAsJsonAsync(
+        new { message = "Esperá un momento antes de enviar otra consulta." }, cancellationToken: token);
+});
 builder.Services.AddAntiforgery(options =>
 {
     options.HeaderName = "X-CSRF-TOKEN";
@@ -68,6 +79,7 @@ if (onRender)
 else if (!app.Environment.IsDevelopment()) app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 app.Use(async (context, next) =>
 {
     if (context.Request.Path.StartsWithSegments("/api"))
@@ -80,4 +92,5 @@ app.UseStaticFiles();
 app.MapDeploymentEndpoints();
 app.MapAuthEndpoints();
 app.MapMessageEndpoints();
+app.MapAssistantEndpoints();
 app.Run();

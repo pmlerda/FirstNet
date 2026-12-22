@@ -1,3 +1,6 @@
+using FirstNet.Infrastructure.AI.Groq;
+using FirstNet.Infrastructure.Tpi.Statement;
+using FirstNet.Application.UseCases.Assistant;
 using FirstNet.Infrastructure.Messaging.Disabled;
 using FirstNet.Application.UseCases.Messaging;
 using FirstNet.Application.Ports;
@@ -19,7 +22,21 @@ public static class DependencyInjection
         AddSecurity(services);
         AddRepositories(services, configuration);
         AddMessaging(services, configuration);
+        AddAssistant(services, configuration);
         return services;
+    }
+
+    private static void AddAssistant(IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddScoped<AskTpiAssistant>();
+        services.AddSingleton<ITpiStatementSource, EmbeddedTpiStatementSource>();
+        var provider = configuration["AI:Provider"] ?? "Groq";
+        if (!string.Equals(provider, "Groq", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Proveedor de IA desconocido. Usá Groq.");
+        var options = new GroqOptions();
+        configuration.GetSection("AI:Groq").Bind(options);
+        services.AddSingleton(options);
+        services.AddHttpClient<IAssistantProvider, GroqAssistantProvider>(client => client.Timeout = TimeSpan.FromSeconds(45));
     }
 
     private static void AddSecurity(IServiceCollection services)

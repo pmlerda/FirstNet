@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 // Para sumar secciones al desplegable, agregar una entrada a esta lista.
 export const navigationItems = [
   { id: 2, label: 'Mensajes' },
-  { id: 3, label: 'Asistente de la cátedra' },
+  { id: 3, label: 'Enunciado del TPI' },
 ]
 
 type NavigationProps = {
