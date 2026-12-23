@@ -1,4 +1,6 @@
 using FirstNet.Domain;
+using FirstNet.Infrastructure.Security;
+using Microsoft.AspNetCore.DataProtection;
 using FirstNet.Infrastructure.Tpi.Statement;
 using System.Net;
 using System.Text;
@@ -13,6 +15,8 @@ namespace FirstNet.UnitTests;
 
 public sealed class AssistantTests
 {
+    private static readonly Guid UserId = Guid.NewGuid();
+    private static IAssistantConversationTokens Tokens() => new DataProtectedAssistantConversationTokens(new EphemeralDataProtectionProvider(), "Groq/test");
     [Theory]
     [InlineData(null)]
     [InlineData("")]
@@ -20,7 +24,7 @@ public sealed class AssistantTests
     public async Task Invalid_question_does_not_call_provider(string? question)
     {
         var provider = new Mock<IAssistantProvider>(MockBehavior.Strict);
-        await Assert.ThrowsAsync<ArgumentException>(() => new AskTpiAssistant(provider.Object, new EmbeddedTpiStatementSource()).ExecuteAsync(question));
+        await Assert.ThrowsAsync<ArgumentException>(() => new AskTpiAssistant(provider.Object, new EmbeddedTpiStatementSource(), Tokens()).ExecuteAsync(UserId, question));
         provider.VerifyNoOtherCalls();
     }
 
@@ -28,7 +32,7 @@ public sealed class AssistantTests
     public async Task Oversized_question_does_not_call_provider()
     {
         var provider = new Mock<IAssistantProvider>(MockBehavior.Strict);
-        await Assert.ThrowsAsync<ArgumentException>(() => new AskTpiAssistant(provider.Object, new EmbeddedTpiStatementSource()).ExecuteAsync(new string('x', 2001)));
+        await Assert.ThrowsAsync<ArgumentException>(() => new AskTpiAssistant(provider.Object, new EmbeddedTpiStatementSource(), Tokens()).ExecuteAsync(UserId, new string('x', 2001)));
         provider.VerifyNoOtherCalls();
     }
 
@@ -37,9 +41,9 @@ public sealed class AssistantTests
     {
         using var cancellation = new CancellationTokenSource();
         var provider = new Mock<IAssistantProvider>();
-        provider.Setup(p => p.ReplyAsync(It.Is<AssistantPrompt>(q => q.Question == "Hola" && q.ReferenceText.Contains("ClicREC") && q.Instructions.Contains("Solo puedo responder")), cancellation.Token)).ReturnsAsync("Respuesta");
-        Assert.Equal("Respuesta", await new AskTpiAssistant(provider.Object, new EmbeddedTpiStatementSource()).ExecuteAsync(" Hola ", cancellation.Token));
-        provider.Verify(p => p.ReplyAsync(It.Is<AssistantPrompt>(q => q.Question == "Hola" && q.ReferenceText.Contains("ClicREC") && q.Instructions.Contains("Solo puedo responder")), cancellation.Token), Times.Once);
+        provider.Setup(p => p.ReplyAsync(It.Is<AssistantPrompt>(q => q.Question == "Hola" && q.ReferenceText.Contains("ClicREC") && q.Instructions.Contains("Solo puedo responder")), null, cancellation.Token)).ReturnsAsync(new AssistantReply("Respuesta"));
+        Assert.Equal("Respuesta", (await new AskTpiAssistant(provider.Object, new EmbeddedTpiStatementSource(), Tokens()).ExecuteAsync(UserId, " Hola ", cancellationToken: cancellation.Token)).Answer);
+        provider.Verify(p => p.ReplyAsync(It.Is<AssistantPrompt>(q => q.Question == "Hola" && q.ReferenceText.Contains("ClicREC") && q.Instructions.Contains("Solo puedo responder")), null, cancellation.Token), Times.Once);
     }
 
     [Fact]
@@ -57,7 +61,7 @@ public sealed class AssistantTests
             Assert.Contains("Test reference", json.RootElement.GetProperty("messages")[1].GetProperty("content").GetString());
             return Response(HttpStatusCode.OK, """{"choices":[{"message":{"content":" Respuesta "}}]}""");
         });
-        Assert.Equal("Respuesta", await Create(handler).ReplyAsync(Prompt()));
+        Assert.Equal("Respuesta", (await Create(handler).ReplyAsync(Prompt())).Answer);
     }
 
     [Theory]
@@ -98,7 +102,7 @@ public sealed class AssistantTests
         await Assert.ThrowsAsync<AssistantUnavailableException>(() => Create(handler).ReplyAsync(Prompt()));
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Create(handler).ReplyAsync(Prompt(), cancellation.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Create(handler).ReplyAsync(Prompt(), cancellationToken: cancellation.Token));
     }
 
     [Fact]

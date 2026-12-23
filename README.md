@@ -191,4 +191,4 @@ el servicio de Render, su deploy hook secreto y RENDER_SERVICE_URL.
 ## Primer laboratorio de IA
 
 La sección Enunciado del TPI consulta Groq mediante AskTpiAssistant y puertos de Application, usando el enunciado como contexto directo, sin RAG.
-Configuración y límites en [docs/GROQ.md](docs/GROQ.md). La clave se guarda en User Secrets.
+Configuración y límites en [docs/GROQ.md](docs/GROQ.md). También admite Gemini con historial gestionado por Google; ver [docs/GEMINI.md](docs/GEMINI.md). Las claves se guardan en User Secrets.

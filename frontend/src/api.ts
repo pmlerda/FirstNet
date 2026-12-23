@@ -51,6 +51,7 @@ export async function sentMessages(signal?: AbortSignal): Promise<Message[]> {
   return (await request('/messages/sent', { signal })).json()
 }
 
-export async function askTpiAssistant(question: string): Promise<{ answer: string }> {
-  return (await post('/assistant/tpi/ask', { question })).json()
+export type AssistantAnswer = { answer: string; conversationToken: string | null; supportsHistory: boolean; provider: string; interactionId: string | null }
+export async function askTpiAssistant(question: string, conversationToken: string | null): Promise<AssistantAnswer> {
+  return (await post('/assistant/tpi/ask', { question, conversationToken })).json()
 }
