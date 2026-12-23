@@ -9,8 +9,14 @@ namespace FirstNet.Infrastructure.AI.Groq;
 
 public sealed class GroqAssistantProvider(HttpClient client, GroqOptions options) : IAssistantProvider
 {
-    public async Task<string> ReplyAsync(AssistantPrompt prompt, CancellationToken cancellationToken = default)
+    public string Name => "Groq";
+    public bool SupportsHistory => false;
+
+    public async Task<AssistantReply> ReplyAsync(AssistantPrompt prompt, string? continuationId = null,
+        CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (continuationId is not null) throw new AssistantConversationExpiredException();
         if (string.IsNullOrWhiteSpace(options.ApiKey) || string.IsNullOrWhiteSpace(options.Model))
             throw new AssistantUnavailableException("El asistente todavía no está configurado.");
         using var request = new HttpRequestMessage(HttpMethod.Post, "https://api.groq.com/openai/v1/chat/completions");
@@ -37,7 +43,7 @@ public sealed class GroqAssistantProvider(HttpClient client, GroqOptions options
             if (!json.RootElement.TryGetProperty("choices", out var choices) || choices.ValueKind != JsonValueKind.Array || choices.GetArrayLength() == 0 ||
                 !choices[0].TryGetProperty("message", out var message) || !message.TryGetProperty("content", out var content) || content.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(content.GetString()))
                 throw new AssistantUnavailableException("El asistente no devolvió una respuesta. Intentá nuevamente.");
-            return content.GetString()!.Trim();
+            return new AssistantReply(content.GetString()!.Trim());
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         { throw new AssistantUnavailableException("El asistente tardó demasiado en responder. Intentá nuevamente."); }

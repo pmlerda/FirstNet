@@ -52,8 +52,11 @@ No mostrar nombres del broker ni detalles técnicos de infraestructura en la UI.
 ## Asistente del enunciado TPI
 
 Primer laboratorio con Groq: contexto directo, sin RAG, embeddings ni entrenamiento.
-Cada pregunta es independiente; no se envía historial. El estado del chat es local
-a la pantalla, sin persistencia. No afirmar que exista memoria entre consultas.
+Groq mantiene preguntas independientes. Gemini usa Interactions API con historial
+almacenado por Google y previous_interaction_id. El backend no guarda mensajes: solo
+protege una referencia vinculada a la cuenta, sección, proveedor y modelo. El chat
+conserva esa referencia mientras está abierto y Nueva conversación la descarta.
+No afirmar que exista historial permanente o recuperación entre visitas.
 
 Application/UseCases/Assistant/AskTpiAssistant valida la pregunta y fija las reglas:
 responder solo sobre el enunciado, reconocer datos ausentes y rechazar desvíos.
@@ -70,7 +73,8 @@ Tpi/Resolution queda reservado con .gitkeep; no enviar una futura resolución al
 asistente del alumno sin definir explícitamente su alcance y permisos.
 
 Infrastructure/AI/Groq/GroqAssistantProvider solo adapta AssistantPrompt al HTTP
-de Groq; no contiene reglas del TPI. AI/OpenAI está reservado con .gitkeep.
+de Groq; no contiene reglas del TPI. AI/Gemini implementa GeminiAssistantProvider.
+AI/OpenAI sigue reservado con .gitkeep. No activar API o facturación de OpenAI.
 Un futuro asistente libre requiere su propio caso de uso y endpoint; puede reutilizar
 el puerto y proveedor genéricos. No permitir al frontend sustituir las instrucciones.
 
@@ -79,7 +83,25 @@ Sin clave la aplicación inicia, pero consultar devuelve 503. Preguntas de hasta
 2000 caracteres; salida máxima 1024 tokens, timeout 45 segundos. No exponer cuerpos
 de errores del proveedor ni registrar preguntas, respuestas privadas o credenciales.
 POST /api/assistant/tpi/ask exige sesión y CSRF, límite básico 6/minuto por usuario
-e instancia. /api/assistant/ask no se expone. Ver docs/GROQ.md.
+e instancia. /api/assistant/ask no se expone. Ver docs/GROQ.md y docs/GEMINI.md.
+Gemini está deshabilitado por defecto: AI:Gemini:Enabled=false impide solicitudes.
+Antes de habilitarlo verificar Free Tier sin facturación asociada; Enabled no comprueba
+ni limita cobros del proveedor. Usar modelo gratuito, sin fallback ni reintentos
+pagos. Guardar AI:Gemini:ApiKey solo en User Secrets o entorno privado. Retención de
+Google en Free Tier: un día; referencia protegida local: 23 horas. Enviar reglas en
+todos los turnos y material solo al iniciar. Rechazar referencias ajenas o vencidas
+antes de consultar; errores al continuar se resuelven con Nueva conversación.
+Mostrar debajo de cada respuesta el proveedor (Gemini o Groq) en letra pequeña.
+Con Gemini, mostrar a su lado los primeros 20 caracteres del Interaction ID más
+puntos suspensivos, sin etiqueta; el ID completo queda al pasar el puntero. Cambia
+en cada turno y no es un Session ID fijo. La continuación sigue aceptando solo la referencia
+protegida vinculada a la cuenta; no confiar en IDs remotos enviados por el cliente.
+No registrar prompts, respuestas, claves ni referencias privadas. Reiniciar API
+invalida referencias por las claves efímeras. Cambiar proveedor/modelo también las
+invalida; al modificar material o política incompatible, versionar el propósito de
+Data Protection para impedir continuar con contexto anterior. Nueva conversación
+no borra el historial remoto: descarta su referencia local. Google puede usar datos
+del nivel gratuito para mejorar productos; no enviar datos personales de alumnos.
 
 ## Frontend
 
@@ -88,8 +110,9 @@ Saludo al extremo derecho; URLs hash y navegación atrás/adelante conservadas.
 El menú cierra al elegir, pulsar Escape, clic exterior o perder foco.
 La guía de contribución mantiene enlace deshabilitado y etiqueta Próximamente.
 
-AssistantPage reutiliza el chat: preguntas a la derecha, respuestas a la izquierda,
-sin etiquetas visibles ni burbujas. Renderizar respuestas como texto seguro.
+AssistantPage reutiliza el chat: preguntas a la derecha, respuestas en todo el ancho
+disponible, sin etiquetas Vos/Asistente ni burbujas. Proveedor e identificador abreviado
+a 4 píxeles de la respuesta. Renderizar respuestas como texto seguro.
 Enter envía, Shift+Enter agrega línea; respetar composición IME, evitar envíos vacíos
 o simultáneos y mostrar espera/errores. No mezclar estado de usuarios distintos.
 

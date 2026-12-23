@@ -1,4 +1,6 @@
 using FirstNet.Infrastructure.AI.Groq;
+using FirstNet.Infrastructure.AI.Gemini;
+using Microsoft.AspNetCore.DataProtection;
 using FirstNet.Infrastructure.Tpi.Statement;
 using FirstNet.Application.UseCases.Assistant;
 using FirstNet.Infrastructure.Messaging.Disabled;
@@ -31,16 +33,38 @@ public static class DependencyInjection
         services.AddScoped<AskTpiAssistant>();
         services.AddSingleton<ITpiStatementSource, EmbeddedTpiStatementSource>();
         var provider = configuration["AI:Provider"] ?? "Groq";
-        if (!string.Equals(provider, "Groq", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("Proveedor de IA desconocido. Usá Groq.");
+        var scope = provider.ToLowerInvariant() switch
+        {
+            "groq" => AddGroqAssistant(services, configuration),
+            "gemini" => AddGeminiAssistant(services, configuration),
+            _ => throw new InvalidOperationException("Proveedor de IA desconocido. Usá Groq o Gemini.")
+        };
+        services.AddSingleton<IAssistantConversationTokens>(sp => new DataProtectedAssistantConversationTokens(
+            sp.GetRequiredService<IDataProtectionProvider>(), scope));
+    }
+
+    private static string AddGroqAssistant(IServiceCollection services, IConfiguration configuration)
+    {
         var options = new GroqOptions();
         configuration.GetSection("AI:Groq").Bind(options);
         services.AddSingleton(options);
         services.AddHttpClient<IAssistantProvider, GroqAssistantProvider>(client => client.Timeout = TimeSpan.FromSeconds(45));
+        return "Groq/" + options.Model;
+    }
+
+    private static string AddGeminiAssistant(IServiceCollection services, IConfiguration configuration)
+    {
+        var options = new GeminiOptions();
+        configuration.GetSection("AI:Gemini").Bind(options);
+        services.AddSingleton(options);
+        services.AddHttpClient<IAssistantProvider, GeminiAssistantProvider>(client => client.Timeout = TimeSpan.FromSeconds(45))
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+        return "Gemini/" + options.Model;
     }
 
     private static void AddSecurity(IServiceCollection services)
     {
+        services.AddDataProtection();
         services.AddSingleton<IPasswordService, AspNetPasswordService>();
     }
 

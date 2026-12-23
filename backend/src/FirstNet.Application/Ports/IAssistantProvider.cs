@@ -3,5 +3,8 @@ namespace FirstNet.Application.Ports;
 
 public interface IAssistantProvider
 {
-    Task<string> ReplyAsync(AssistantPrompt prompt, CancellationToken cancellationToken = default);
+    string Name { get; }
+    bool SupportsHistory { get; }
+    Task<AssistantReply> ReplyAsync(AssistantPrompt prompt, string? continuationId = null,
+        CancellationToken cancellationToken = default);
 }
