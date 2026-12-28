@@ -93,4 +93,8 @@ app.MapDeploymentEndpoints();
 app.MapAuthEndpoints();
 app.MapMessageEndpoints();
 app.MapAssistantEndpoints();
+app.MapCourseChatEndpoints();
 app.Run();
+
+// Permite probar la API real con WebApplicationFactory, sin proveedores externos.
+public partial class Program { }

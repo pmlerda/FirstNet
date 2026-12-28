@@ -114,6 +114,9 @@ jobs:
       - name: Instalar dependencias del lockfile
         run: npm ci
 
+      - name: Probar el lector de streaming
+        run: npm test
+
       - name: Verificar TypeScript y compilar frontend
         run: npm run build
 

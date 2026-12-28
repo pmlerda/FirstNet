@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 export const navigationItems = [
   { id: 2, label: 'Mensajes' },
   { id: 3, label: 'Enunciado del TPI' },
+  { id: 4, label: 'Chat de la cátedra' },
 ]
 
 type NavigationProps = {
