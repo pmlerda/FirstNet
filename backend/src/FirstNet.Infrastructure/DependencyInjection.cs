@@ -58,7 +58,7 @@ public static class DependencyInjection
 
     private static string AddGeminiAssistant(IServiceCollection services, GeminiOptions options)
     {
-        services.AddHttpClient<IAssistantProvider, GeminiAssistantProvider>(client => client.Timeout = TimeSpan.FromSeconds(45))
+        services.AddHttpClient<IAssistantProvider, GeminiNonStreamingAssistantProvider>(client => client.Timeout = TimeSpan.FromSeconds(45))
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
         return "Gemini/" + options.Model;
     }

@@ -1,13 +1,13 @@
+using FirstNet.Application.Ports;
 using System.Net;
 using System.Text;
 using System.Text.Json;
 using FirstNet.Application.Common.Exceptions;
-using FirstNet.Domain;
 using FirstNet.Infrastructure.AI.Gemini;
 using Xunit;
 namespace FirstNet.UnitTests;
 
-public sealed class GeminiAssistantTests
+public sealed class GeminiNonStreamingAssistantTests
 {
     private static readonly AssistantPrompt Prompt = new("Reglas del TPI", "Enunciado de referencia", "¿Qué formatos admite?");
     private const string Complete = """{"id":"turn-1","status":"completed","steps":[{"type":"thought","content":[{"type":"text","text":"private reasoning"}]},{"type":"model_output","content":[{"type":"text","text":" JPG y "},{"type":"text","text":"PNG. "}]}]}""";
@@ -20,7 +20,7 @@ public sealed class GeminiAssistantTests
     {
         var handler = new StubHandler((_, _) => throw new Exception("Network must not be used"));
         using var client = new HttpClient(handler);
-        var provider = new GeminiAssistantProvider(client, new GeminiOptions { Enabled = enabled, ApiKey = key, Model = model });
+        var provider = new GeminiNonStreamingAssistantProvider(client, new GeminiOptions { Enabled = enabled, ApiKey = key, Model = model });
         await Assert.ThrowsAsync<AssistantUnavailableException>(() => provider.ReplyAsync(Prompt));
         Assert.Equal(0, handler.Calls);
     }
@@ -128,7 +128,7 @@ public sealed class GeminiAssistantTests
         Assert.Equal(0, handler.Calls);
     }
 
-    private static GeminiAssistantProvider Create(HttpClient client) => new(client,
+    private static GeminiNonStreamingAssistantProvider Create(HttpClient client) => new(client,
         new GeminiOptions { Enabled = true, ApiKey = "test-key", Model = "test-model" });
     private static HttpResponseMessage Response(HttpStatusCode status, string body) => new(status)
         { Content = new StringContent(body, Encoding.UTF8, "application/json") };

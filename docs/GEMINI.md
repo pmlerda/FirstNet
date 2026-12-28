@@ -9,11 +9,13 @@ Google arbitrarios desde el cliente.
 
 AskTpiAssistant conserva las reglas del enunciado y usa IAssistantProvider e
 IAssistantConversationTokens. No conoce HTTP, Gemini ni Data Protection.
-AssistantPrompt y AssistantReply pertenecen a Domain; AssistantAnswer es un
-resultado de Application. La dependencia se compone en DependencyInjection mediante
+AssistantPrompt (entrada) y AssistantReply (respuesta completa) pertenecen a
+Application/Ports; AssistantAnswer es un resultado de Application. El recorrido con
+streaming usa AssistantStreamEvent, también en Ports, para entregar fragmentos y
+confirmar el final. Estos tipos describen el contrato con el proveedor, no el dominio. La dependencia se compone en DependencyInjection mediante
 AddAssistant, AddGroqAssistant y AddGeminiAssistant.
 
-Infrastructure/AI/Gemini/GeminiAssistantProvider usa la Interactions API v1 de Google:
+Infrastructure/AI/Gemini/GeminiNonStreamingAssistantProvider usa la Interactions API v1 de Google:
 
 1. Primera pregunta: envía el enunciado completo, la pregunta y las instrucciones.
 2. Google devuelve la respuesta y el identificador de la interacción almacenada.
@@ -32,6 +34,14 @@ seguidos de puntos suspensivos, al lado del nombre y sin etiqueta. El ID complet
 puede verse al pasar el puntero. Ese ID cambia por turno: no
 es un identificador fijo de sesión. Se muestra como información, pero el backend solo
 acepta la referencia protegida para continuar, nunca un ID remoto arbitrario.
+
+## Lectura del adaptador sin streaming
+
+ReplyAsync muestra el recorrido: ValidateConfiguration → CreateRequest → envío HTTP
+→ ValidateResponseStatus → ReadReplyAsync. CreateRequestBody prepara los datos de
+Gemini y ReadAnswer extrae solo el texto final. Los errores se traducen a excepciones
+públicas, sin exponer cuerpos del proveedor. GeminiStreamingAssistantProvider mantiene
+su recorrido separado para poder comparar ambas implementaciones.
 
 ## Configuración local y costos
 

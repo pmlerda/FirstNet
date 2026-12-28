@@ -30,7 +30,7 @@ public sealed class AssistantRegistrationTests
         await using var container = services.BuildServiceProvider();
         await using var scope = container.CreateAsyncScope();
         var adapter = scope.ServiceProvider.GetRequiredService<IAssistantProvider>();
-        if (history) Assert.IsType<GeminiAssistantProvider>(adapter);
+        if (history) Assert.IsType<GeminiNonStreamingAssistantProvider>(adapter);
         else Assert.IsType<GroqAssistantProvider>(adapter);
         Assert.Equal(provider, adapter.Name);
         var ask = scope.ServiceProvider.GetRequiredService<AskTpiAssistant>();

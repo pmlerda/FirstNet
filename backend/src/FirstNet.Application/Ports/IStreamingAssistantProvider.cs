@@ -1,4 +1,3 @@
-using FirstNet.Domain;
 namespace FirstNet.Application.Ports;
 
 public interface IStreamingAssistantProvider
