@@ -16,11 +16,12 @@ async function request(path: string, options?: RequestInit): Promise<Response> {
   return response
 }
 
-async function post(path: string, body?: object) {
+export async function post(path: string, body?: object, signal?: AbortSignal) {
   // Se obtiene un token nuevo para la identidad actual en cada operación.
-  const { token } = await (await request('/auth/csrf')).json()
+  const { token } = await (await request('/auth/csrf', { signal })).json()
   return request(path, {
     method: 'POST',
+    signal,
     headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token },
     body: body ? JSON.stringify(body) : undefined,
   })

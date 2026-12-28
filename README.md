@@ -192,3 +192,5 @@ el servicio de Render, su deploy hook secreto y RENDER_SERVICE_URL.
 
 La sección Enunciado del TPI consulta Groq mediante AskTpiAssistant y puertos de Application, usando el enunciado como contexto directo, sin RAG.
 Configuración y límites en [docs/GROQ.md](docs/GROQ.md). También admite Gemini con historial gestionado por Google; ver [docs/GEMINI.md](docs/GEMINI.md). Las claves se guardan en User Secrets.
+
+La sección **Chat de la cátedra** incorpora un recorrido separado con streaming de Gemini, consultas generales de la materia y controles para detener o reiniciar la conversación. Recorrido por capas y pruebas en [docs/COURSE_CHAT_STREAMING.md](docs/COURSE_CHAT_STREAMING.md).

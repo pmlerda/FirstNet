@@ -4,6 +4,7 @@ import { currentUser, login, logout } from './api'
 import type { User } from './api'
 import MessagesPanel from './MessagesPanel'
 import AssistantPage from './AssistantPage'
+import CourseChatPage from './CourseChatPage'
 import Navigation, { navigationItems } from './Navigation'
 
 function sectionFromHash() {
@@ -79,7 +80,7 @@ export default function App() {
         <div className="collaboration-actions">
           <div className="guide-preview"><a className="guide-text-link" role="link" aria-disabled="true" aria-describedby="guide-availability">Guía para contribuir con IA</a><span id="guide-availability" className="assistant-status">Próximamente</span></div>
         </div>
-      </section> : section === 2 ? <MessagesPanel key={user.username} /> : <AssistantPage key={user.username} />}
+      </section> : section === 2 ? <MessagesPanel key={user.username} /> : section === 3 ? <AssistantPage key={user.username} /> : <CourseChatPage key={user.username} />}
     </main>
     <footer className="dashboard-footer"><span>UTN · Trabajo práctico integrador 2k6</span><span>Aprender haciendo. Crecer compartiendo.</span></footer>
   </div>

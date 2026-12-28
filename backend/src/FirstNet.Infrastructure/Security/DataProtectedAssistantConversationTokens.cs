@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.DataProtection;
 namespace FirstNet.Infrastructure.Security;
 
 // El historial está en el proveedor; este adaptador solo protege su referencia.
-public sealed class DataProtectedAssistantConversationTokens(IDataProtectionProvider protection, string scope)
+public sealed class DataProtectedAssistantConversationTokens(IDataProtectionProvider protection, string scope, string assistant = "tpi")
     : IAssistantConversationTokens
 {
     public string Protect(Guid userId, string continuationId) =>
@@ -19,6 +19,6 @@ public sealed class DataProtectedAssistantConversationTokens(IDataProtectionProv
     }
 
     private ITimeLimitedDataProtector Protector(Guid userId) => protection
-        .CreateProtector("FirstNet.Assistant.Conversation.v1", "tpi", scope, userId.ToString("N"))
+        .CreateProtector("FirstNet.Assistant.Conversation.v1", assistant, scope, userId.ToString("N"))
         .ToTimeLimitedDataProtector();
 }

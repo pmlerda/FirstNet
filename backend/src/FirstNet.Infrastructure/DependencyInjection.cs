@@ -32,15 +32,19 @@ public static class DependencyInjection
     {
         services.AddScoped<AskTpiAssistant>();
         services.AddSingleton<ITpiStatementSource, EmbeddedTpiStatementSource>();
+        var gemini = new GeminiOptions();
+        configuration.GetSection("AI:Gemini").Bind(gemini);
+        services.AddSingleton(gemini);
         var provider = configuration["AI:Provider"] ?? "Groq";
         var scope = provider.ToLowerInvariant() switch
         {
             "groq" => AddGroqAssistant(services, configuration),
-            "gemini" => AddGeminiAssistant(services, configuration),
+            "gemini" => AddGeminiAssistant(services, gemini),
             _ => throw new InvalidOperationException("Proveedor de IA desconocido. Usá Groq o Gemini.")
         };
         services.AddSingleton<IAssistantConversationTokens>(sp => new DataProtectedAssistantConversationTokens(
             sp.GetRequiredService<IDataProtectionProvider>(), scope));
+        AddCourseChat(services, gemini);
     }
 
     private static string AddGroqAssistant(IServiceCollection services, IConfiguration configuration)
@@ -52,14 +56,21 @@ public static class DependencyInjection
         return "Groq/" + options.Model;
     }
 
-    private static string AddGeminiAssistant(IServiceCollection services, IConfiguration configuration)
+    private static string AddGeminiAssistant(IServiceCollection services, GeminiOptions options)
     {
-        var options = new GeminiOptions();
-        configuration.GetSection("AI:Gemini").Bind(options);
-        services.AddSingleton(options);
         services.AddHttpClient<IAssistantProvider, GeminiAssistantProvider>(client => client.Timeout = TimeSpan.FromSeconds(45))
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
         return "Gemini/" + options.Model;
+    }
+
+    private static void AddCourseChat(IServiceCollection services, GeminiOptions options)
+    {
+        services.AddHttpClient<IStreamingAssistantProvider, GeminiStreamingAssistantProvider>(client => client.Timeout = Timeout.InfiniteTimeSpan)
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+        services.AddScoped<AskCourseAssistant>(sp => new AskCourseAssistant(
+            sp.GetRequiredService<IStreamingAssistantProvider>(), sp.GetRequiredService<ITpiStatementSource>(),
+            new DataProtectedAssistantConversationTokens(sp.GetRequiredService<IDataProtectionProvider>(),
+                "Gemini/" + options.Model, assistant: "course-chat")));
     }
 
     private static void AddSecurity(IServiceCollection services)

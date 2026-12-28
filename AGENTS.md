@@ -103,9 +103,34 @@ Data Protection para impedir continuar con contexto anterior. Nueva conversació
 no borra el historial remoto: descarta su referencia local. Google puede usar datos
 del nivel gratuito para mejorar productos; no enviar datos personales de alumnos.
 
+## Chat de la cátedra con streaming
+
+Recorrido separado: CourseChatPage → courseChatApi → POST /api/assistant/course/stream
+→ AskCourseAssistant → IStreamingAssistantProvider → GeminiStreamingAssistantProvider.
+El adaptador nuevo está en AI/Gemini; no sustituye al adaptador de respuesta completa.
+Consultas generales de Análisis de Sistemas y enunciado TPI como referencia; reconocer
+fechas, rúbricas y decisiones docentes ausentes. No hay otros materiales ni RAG.
+
+Domain define AssistantTextDelta/AssistantStreamCompleted; Application expone resultados
+CourseChatText/CourseChatCompleted. No introducir SSE, HttpClient ni JSON del proveedor
+en esas capas. Infrastructure interpreta SSE con SseParser y filtra pasos internos.
+API valida autenticación/CSRF antes de escribir; transmite eventos delta/completed/error
+y hace FlushAsync por evento. Si ya inició SSE, comunicar errores mediante event:error.
+EOF sin completed implica fallo; solo una confirmación válida puede actualizar historial.
+
+AddCourseChat, dentro de DependencyInjection, registra Gemini y compone el caso de uso
+con referencias protegidas para assistant=course-chat, separadas de assistant=tpi.
+Las opciones AI:Gemini se comparten y no hay fallback, nueva clave ni facturación.
+Timeout global de 45 segundos también para el cuerpo; respetar RequestAborted hasta
+el proveedor. React usa fetch/ReadableStream y AbortController; Detener y salir de la
+sección abortan, conservando el texto parcial como incompleto. Evitar solicitudes
+simultáneas y actualizar solo el componente y la petición que siguen activos.
+Ver docs/COURSE_CHAT_STREAMING.md. Pruebas del parser frontend con npm test.
+
 ## Frontend
 
-Home abre el menú: Nuestro propósito, Mensajes, Enunciado del TPI y Cerrar sesión.
+Home abre el menú: Nuestro propósito, Mensajes, Enunciado del TPI, Chat de la cátedra
+y Cerrar sesión.
 Saludo al extremo derecho; URLs hash y navegación atrás/adelante conservadas.
 El menú cierra al elegir, pulsar Escape, clic exterior o perder foco.
 La guía de contribución mantiene enlace deshabilitado y etiqueta Próximamente.
