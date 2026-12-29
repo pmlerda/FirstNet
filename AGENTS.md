@@ -62,7 +62,8 @@ Application/UseCases/Assistant/AskTpiAssistant valida la pregunta y fija las reg
 responder solo sobre el enunciado, reconocer datos ausentes y rechazar desvíos.
 Es una restricción por instrucciones del modelo, no una garantía absoluta.
 ITpiStatementSource obtiene el material; IAssistantProvider consulta al modelo.
-Domain.AssistantPrompt contiene instrucciones, referencia y pregunta.
+Application/Ports contiene AssistantPrompt (entrada), AssistantReply (respuesta completa)
+y AssistantStreamEvent (fragmentos y confirmación). Son contratos del puerto, no entidades de Domain.
 
 Infrastructure/Tpi/Statement/EmbeddedTpiStatementSource carga el recurso embebido
 FirstNet.Tpi.Enunciado2026 desde Content/EnunciadoTpi2026.md. Es la fuente canónica
@@ -73,7 +74,10 @@ Tpi/Resolution queda reservado con .gitkeep; no enviar una futura resolución al
 asistente del alumno sin definir explícitamente su alcance y permisos.
 
 Infrastructure/AI/Groq/GroqAssistantProvider solo adapta AssistantPrompt al HTTP
-de Groq; no contiene reglas del TPI. AI/Gemini implementa GeminiAssistantProvider.
+de Groq; no contiene reglas del TPI. AI/Gemini implementa GeminiNonStreamingAssistantProvider.
+Los adaptadores organizan validación, armado de solicitud y lectura de respuesta
+en métodos privados. GeminiStreamingAssistantProvider separa además el procesamiento
+de eventos y la confirmación de finalización; no acumula todo el texto para simular streaming.
 AI/OpenAI sigue reservado con .gitkeep. No activar API o facturación de OpenAI.
 Un futuro asistente libre requiere su propio caso de uso y endpoint; puede reutilizar
 el puerto y proveedor genéricos. No permitir al frontend sustituir las instrucciones.
@@ -111,7 +115,7 @@ El adaptador nuevo está en AI/Gemini; no sustituye al adaptador de respuesta co
 Consultas generales de Análisis de Sistemas y enunciado TPI como referencia; reconocer
 fechas, rúbricas y decisiones docentes ausentes. No hay otros materiales ni RAG.
 
-Domain define AssistantTextDelta/AssistantStreamCompleted; Application expone resultados
+Application/Ports define AssistantTextDelta/AssistantStreamCompleted; Application expone resultados
 CourseChatText/CourseChatCompleted. No introducir SSE, HttpClient ni JSON del proveedor
 en esas capas. Infrastructure interpreta SSE con SseParser y filtra pasos internos.
 API valida autenticación/CSRF antes de escribir; transmite eventos delta/completed/error

@@ -1,4 +1,3 @@
-using FirstNet.Domain;
 using FirstNet.Infrastructure.Security;
 using Microsoft.AspNetCore.DataProtection;
 using FirstNet.Infrastructure.Tpi.Statement;
@@ -78,6 +77,10 @@ public sealed class AssistantTests
 
     [Theory]
     [InlineData("invalid-json")]
+    [InlineData("null")]
+    [InlineData("[]")]
+    [InlineData("{\"choices\":[null]}")]
+    [InlineData("{\"choices\":[{\"message\":null}]}")]
     [InlineData("{}")]
     [InlineData("{\"choices\":[]}")]
     [InlineData("{\"choices\":[{\"message\":{\"content\":null}}]}")]

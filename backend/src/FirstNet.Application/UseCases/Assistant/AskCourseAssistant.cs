@@ -2,7 +2,6 @@ using System.Runtime.CompilerServices;
 using FirstNet.Application.Common.Exceptions;
 using FirstNet.Application.Common.Results;
 using FirstNet.Application.Ports;
-using FirstNet.Domain;
 namespace FirstNet.Application.UseCases.Assistant;
 
 public sealed class AskCourseAssistant(IStreamingAssistantProvider provider, ITpiStatementSource statement,

@@ -8,7 +8,8 @@ Frontend existente → POST /api/assistant/tpi/ask → AskTpiAssistant → IAssi
 - Application/Ports/ITpiStatementSource.cs: contrato para obtener el enunciado.
 - Infrastructure/Tpi/Statement/EmbeddedTpiStatementSource.cs: carga el material desde un recurso embebido, una sola vez por instancia.
 - Infrastructure/Tpi/Statement/Content/EnunciadoTpi2026.md: texto de las cinco páginas del PDF aportado por Pablo, incluidos gráficos y tablas transcritos. Es la fuente de esta prueba.
-- Domain/AssistantPrompt.cs: datos de la consulta: instrucciones, referencia y pregunta.
+- Application/Ports/AssistantPrompt.cs: datos de la consulta: instrucciones, referencia y pregunta.
+- Application/Ports/AssistantReply.cs: respuesta completa, con texto e identificador opcional de continuación.
 - Application/Ports/IAssistantProvider.cs: contrato independiente de proveedor y asistente.
 - Infrastructure/AI/Groq/GroqAssistantProvider.cs: adapta esa consulta al contrato HTTP de Groq; no contiene reglas ni texto del TPI.
 - DependencyInjection.AddAssistant: compone las implementaciones y el caso de uso.
@@ -16,6 +17,13 @@ Frontend existente → POST /api/assistant/tpi/ask → AskTpiAssistant → IAssi
 La futura sección libre deberá tener otro caso de uso y endpoint con su política propia;
 podrá reutilizar IAssistantProvider y GroqAssistantProvider. Hoy no se expone un endpoint libre.
 La URL anterior /api/assistant/ask se reemplazó por /api/assistant/tpi/ask.
+
+## Lectura del adaptador
+
+ReplyAsync muestra el recorrido: ValidateConfiguration → CreateRequest → envío HTTP
+→ ValidateResponseStatus → ReadReplyAsync. CreateRequestContent arma los mensajes y
+ReadAnswer valida y extrae el texto. No hay reintentos ni llamadas nuevas añadidas por
+esta separación en métodos privados.
 
 ## Contexto directo y restricciones
 

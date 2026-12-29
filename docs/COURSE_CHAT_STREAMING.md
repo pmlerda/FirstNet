@@ -24,7 +24,7 @@ texto progresivamente mediante Server-Sent Events (SSE).
 | API | backend/src/FirstNet.Api/Endpoints/CourseChatEndpoints.cs | Valida la sesión y CSRF; transmite cada evento y vacía el buffer de salida. |
 | Application | backend/src/FirstNet.Application/UseCases/Assistant/AskCourseAssistant.cs | Valida la consulta, define las instrucciones generales y entrega fragmentos. |
 | Puerto | backend/src/FirstNet.Application/Ports/IStreamingAssistantProvider.cs | Contrato nuevo: una secuencia asíncrona de eventos, independiente de HTTP y Gemini. |
-| Domain | backend/src/FirstNet.Domain/AssistantStreamEvent.cs | Distingue un fragmento de texto de la confirmación de finalización. |
+| Contrato del puerto | backend/src/FirstNet.Application/Ports/AssistantStreamEvent.cs | Distingue un fragmento de texto de la confirmación de finalización. |
 | Infrastructure | backend/src/FirstNet.Infrastructure/AI/Gemini/GeminiStreamingAssistantProvider.cs | Activa streaming en Gemini y traduce sus eventos al contrato interno. |
 | Composición | backend/src/FirstNet.Infrastructure/DependencyInjection.cs | AddCourseChat registra el adaptador y compone el caso de uso. |
 
@@ -41,6 +41,20 @@ y eventos internos. No hay animación ni demoras artificiales para simular strea
 La API llama FlushAsync después de cada evento. El navegador utiliza fetch con POST
 y lee Response.body mediante un ReadableStream. EventSource no se usa, ya que esta
 solicitud necesita cuerpo JSON, cookie de sesión y cabecera CSRF.
+
+## Lectura del adaptador con streaming
+
+ReplyStreamAsync entrega eventos y traduce errores al avanzar el flujo.
+SendAndReadEventsAsync muestra el recorrido: validar configuración, crear timeout y
+solicitud, enviar por HTTP, validar respuesta y leer eventos. ReadEventsAsync interpreta
+cada frame SSE y ReadEvent decide qué hacer: RegisterOutputStep, ReadTextDelta o
+ReadCompletion. StreamState conserva solo el estado de esa respuesta, sin compartirlo
+entre solicitudes.
+
+AssistantReply contiene una respuesta completa. AssistantStreamEvent representa cada
+entrega progresiva: AssistantTextDelta contiene texto y AssistantStreamCompleted
+confirma el final con su referencia de continuación. Los tres contratos, junto con
+AssistantPrompt, están en Application/Ports; no conocen HTTP, SSE ni Gemini.
 
 ## Contrato entre nuestra API y React
 

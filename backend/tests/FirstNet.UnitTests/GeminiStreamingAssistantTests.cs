@@ -1,9 +1,9 @@
+using FirstNet.Application.Ports;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using FirstNet.Application.Common.Exceptions;
-using FirstNet.Domain;
 using FirstNet.Infrastructure.AI.Gemini;
 using Xunit;
 namespace FirstNet.UnitTests;

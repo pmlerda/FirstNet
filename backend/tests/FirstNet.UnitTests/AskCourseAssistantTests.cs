@@ -3,7 +3,6 @@ using FirstNet.Application.Common.Exceptions;
 using FirstNet.Application.Common.Results;
 using FirstNet.Application.Ports;
 using FirstNet.Application.UseCases.Assistant;
-using FirstNet.Domain;
 using FirstNet.Infrastructure.Security;
 using FirstNet.Infrastructure.Tpi.Statement;
 using Microsoft.AspNetCore.DataProtection;
