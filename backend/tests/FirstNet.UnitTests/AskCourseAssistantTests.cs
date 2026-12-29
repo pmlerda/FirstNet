@@ -69,6 +69,27 @@ public sealed class AskCourseAssistantTests
         Assert.Equal(calls, provider.Calls);
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public async Task Completion_without_meaningful_text_never_advances_history(string text)
+    {
+        var tokens = new Mock<IAssistantConversationTokens>(MockBehavior.Strict);
+        var ask = new AskCourseAssistant(new FakeProvider { Text = text }, new EmbeddedTpiStatementSource(), tokens.Object);
+        await Assert.ThrowsAsync<AssistantUnavailableException>(() => Collect(ask, Guid.NewGuid(), "Pregunta"));
+        tokens.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task Oversized_provider_text_is_rejected_before_becoming_a_completed_answer()
+    {
+        var tokens = new Mock<IAssistantConversationTokens>(MockBehavior.Strict);
+        var provider = new FakeProvider { Text = new string('x', FirstNet.Domain.ChatMessage.MaxAnswerLength + 1) };
+        var ask = new AskCourseAssistant(provider, new EmbeddedTpiStatementSource(), tokens.Object);
+        await Assert.ThrowsAsync<AssistantUnavailableException>(() => Collect(ask, Guid.NewGuid(), "Pregunta"));
+        tokens.VerifyNoOtherCalls();
+    }
+
     private static async Task<List<CourseChatEvent>> Collect(AskCourseAssistant ask, Guid owner, string? question, string? token = null)
     { var result = new List<CourseChatEvent>(); await foreach (var e in ask.ExecuteAsync(owner, question, token)) result.Add(e); return result; }
     private sealed class FakeProvider : IStreamingAssistantProvider
@@ -76,11 +97,12 @@ public sealed class AskCourseAssistantTests
         public string Name => "Gemini"; public bool Fail { get; init; }
         public int Calls { get; private set; } public AssistantPrompt? LastPrompt { get; private set; }
         public string? LastPrevious { get; private set; }
+        public string Text { get; init; } = "Respuesta";
         public async IAsyncEnumerable<AssistantStreamEvent> ReplyStreamAsync(AssistantPrompt prompt, string? previous = null,
             [EnumeratorCancellation] CancellationToken ct = default)
         {
             Calls++; LastPrompt = prompt; LastPrevious = previous;
-            yield return new AssistantTextDelta("Respuesta");
+            yield return new AssistantTextDelta(Text);
             await Task.Yield(); ct.ThrowIfCancellationRequested();
             if (Fail) throw new AssistantUnavailableException("Respuesta incompleta.");
             yield return new AssistantStreamCompleted("remote-id");

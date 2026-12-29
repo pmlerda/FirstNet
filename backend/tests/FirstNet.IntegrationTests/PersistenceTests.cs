@@ -1,3 +1,4 @@
+using UserData = FirstNet.Infrastructure.Repository.Sqlite.UserData;
 using FirstNet.Application.UseCases.Authentication;
 using FirstNet.Application.Common.Results;
 using FirstNet.Application.Ports;
@@ -53,7 +54,7 @@ public sealed class PersistenceTests
         {
             await writer.Database.MigrateAsync();
             Assert.False(writer.Database.HasPendingModelChanges());
-            writer.Users.Add(UserRow.FromDomain(TestUsers.CreateAdmin(passwords)));
+            writer.Users.Add(UserData.FromDomain(TestUsers.CreateAdmin(passwords)));
             await writer.SaveChangesAsync();
         }
         await using var reader = new FirstNetDbContext(options);
@@ -75,9 +76,9 @@ public sealed class PersistenceTests
         await using var db = new FirstNetDbContext(new DbContextOptionsBuilder<FirstNetDbContext>().UseSqlite(connection).Options);
         await db.Database.MigrateAsync();
         var user = TestUsers.CreateAdmin(new AspNetPasswordService());
-        db.Users.Add(UserRow.FromDomain(user));
+        db.Users.Add(UserData.FromDomain(user));
         await db.SaveChangesAsync();
-        db.Users.Add(UserRow.FromDomain(user with { Id = Guid.NewGuid() }));
+        db.Users.Add(UserData.FromDomain(user with { Id = Guid.NewGuid() }));
         await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
     }
 
@@ -120,7 +121,7 @@ public sealed class PersistenceTests
         var db = scope.ServiceProvider.GetRequiredService<FirstNetDbContext>();
         Assert.Equal(0, await db.Users.CountAsync());
         var original = TestUsers.CreateAdmin(new AspNetPasswordService()) with { Role = "Rol existente" };
-        db.Users.Add(UserRow.FromDomain(original));
+        db.Users.Add(UserData.FromDomain(original));
         await db.SaveChangesAsync();
         await provider.InitializeFirstNetDatabaseAsync(configuration, true);
         db.ChangeTracker.Clear();

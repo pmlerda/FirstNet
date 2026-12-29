@@ -1,8 +1,16 @@
 # Asistente del enunciado del TPI con Groq
 
+## Modelo del dominio
+
+Los casos de uso trabajan con Conversation y ChatMessage del dominio para validar
+la pregunta, reunir la respuesta y confirmar que el turno terminó correctamente.
+AssistantPrompt, AssistantReply y AssistantStreamEvent siguen siendo contratos de
+Application/Ports. El modelo local representa el turno de la petición actual; no
+reconstruye ni persiste el historial remoto. Ver [modelo del chat](CHAT_DOMAIN.md).
+
 ## Arquitectura
 
-Frontend existente → POST /api/assistant/tpi/ask → AskTpiAssistant → IAssistantProvider → GroqAssistantProvider.
+Frontend existente → POST /api/assistant/tpi/ask → AskTpiAssistant → IAssistantProvider → GroqNonStreamingAssistantProvider.
 
 - Application/UseCases/Assistant/AskTpiAssistant.cs: valida la pregunta y establece las reglas de alcance del TPI; prepara instrucciones y referencia. No lee archivos ni conoce Groq.
 - Application/Ports/ITpiStatementSource.cs: contrato para obtener el enunciado.
@@ -11,11 +19,11 @@ Frontend existente → POST /api/assistant/tpi/ask → AskTpiAssistant → IAssi
 - Application/Ports/AssistantPrompt.cs: datos de la consulta: instrucciones, referencia y pregunta.
 - Application/Ports/AssistantReply.cs: respuesta completa, con texto e identificador opcional de continuación.
 - Application/Ports/IAssistantProvider.cs: contrato independiente de proveedor y asistente.
-- Infrastructure/AI/Groq/GroqAssistantProvider.cs: adapta esa consulta al contrato HTTP de Groq; no contiene reglas ni texto del TPI.
+- Infrastructure/AI/Groq/GroqNonStreamingAssistantProvider.cs: adapta esa consulta al contrato HTTP de Groq; no contiene reglas ni texto del TPI.
 - DependencyInjection.AddAssistant: compone las implementaciones y el caso de uso.
 
 La futura sección libre deberá tener otro caso de uso y endpoint con su política propia;
-podrá reutilizar IAssistantProvider y GroqAssistantProvider. Hoy no se expone un endpoint libre.
+podrá reutilizar IAssistantProvider y GroqNonStreamingAssistantProvider. Hoy no se expone un endpoint libre.
 La URL anterior /api/assistant/ask se reemplazó por /api/assistant/tpi/ask.
 
 ## Lectura del adaptador

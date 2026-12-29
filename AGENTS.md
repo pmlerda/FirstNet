@@ -20,7 +20,8 @@ No introducir clases Demo ni duplicar entidades por su dirección de transporte.
 
 Infrastructure/Repository (R mayúscula) contiene InMemory, Sqlite y MongoDb.
 Por defecto usa InMemory. Solo InMemoryUserRepository prepara las cuentas admin y
-alumno de demostración; guarda InMemoryUser con conversión al dominio. MongoDB y
+alumno de demostración; guarda UserData con conversión al dominio. Cada adaptador
+(InMemory, Sqlite y MongoDb) tiene su propio UserData, distinguido por namespace. MongoDB y
 SQLite no crean ni modifican cuentas al iniciar. Inicialización del esquema solo
 si se habilita explícitamente en Development. Usar hashes de contraseña con sal.
 
@@ -58,7 +59,15 @@ protege una referencia vinculada a la cuenta, sección, proveedor y modelo. El c
 conserva esa referencia mientras está abierto y Nueva conversación la descarta.
 No afirmar que exista historial permanente o recuperación entre visitas.
 
-Application/UseCases/Assistant/AskTpiAssistant valida la pregunta y fija las reglas:
+Domain.Conversation agrupa ChatMessage, el usuario propietario y ConversationAssistant
+(Tpi o Course). Controla la secuencia pregunta/respuesta y su finalización; ChatMessage
+valida la pregunta, limita la respuesta y conserva su estado parcial o completo.
+Ambos casos de uso crean este modelo para el turno actual de la petición. No se
+reconstruye el historial remoto ni se guarda una conversación entre peticiones.
+Los IDs remotos y tokens protegidos siguen siendo responsabilidad de Application
+y sus adaptadores. Ver docs/CHAT_DOMAIN.md.
+
+Application/UseCases/Assistant/AskTpiAssistant utiliza el dominio y fija las reglas:
 responder solo sobre el enunciado, reconocer datos ausentes y rechazar desvíos.
 Es una restricción por instrucciones del modelo, no una garantía absoluta.
 ITpiStatementSource obtiene el material; IAssistantProvider consulta al modelo.
@@ -73,7 +82,7 @@ cambiar el motor de persistencia ni la arquitectura de FirstNet.
 Tpi/Resolution queda reservado con .gitkeep; no enviar una futura resolución al
 asistente del alumno sin definir explícitamente su alcance y permisos.
 
-Infrastructure/AI/Groq/GroqAssistantProvider solo adapta AssistantPrompt al HTTP
+Infrastructure/AI/Groq/GroqNonStreamingAssistantProvider solo adapta AssistantPrompt al HTTP
 de Groq; no contiene reglas del TPI. AI/Gemini implementa GeminiNonStreamingAssistantProvider.
 Los adaptadores organizan validación, armado de solicitud y lectura de respuesta
 en métodos privados. GeminiStreamingAssistantProvider separa además el procesamiento
@@ -111,6 +120,8 @@ del nivel gratuito para mejorar productos; no enviar datos personales de alumnos
 
 Recorrido separado: CourseChatPage → courseChatApi → POST /api/assistant/course/stream
 → AskCourseAssistant → IStreamingAssistantProvider → GeminiStreamingAssistantProvider.
+AskCourseAssistant agrega cada fragmento a Conversation y confirma su ChatMessage
+antes de proteger la continuación; un texto parcial o inválido nunca confirma historial.
 El adaptador nuevo está en AI/Gemini; no sustituye al adaptador de respuesta completa.
 Consultas generales de Análisis de Sistemas y enunciado TPI como referencia; reconocer
 fechas, rúbricas y decisiones docentes ausentes. No hay otros materiales ni RAG.

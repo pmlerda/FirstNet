@@ -1,5 +1,13 @@
 # Asistente del TPI con Gemini e historial del proveedor
 
+## Modelo del dominio
+
+Los casos de uso trabajan con Conversation y ChatMessage del dominio para validar
+la pregunta, reunir la respuesta y confirmar que el turno terminó correctamente.
+AssistantPrompt, AssistantReply y AssistantStreamEvent siguen siendo contratos de
+Application/Ports. El modelo local representa el turno de la petición actual; no
+reconstruye ni persiste el historial remoto. Ver [modelo del chat](CHAT_DOMAIN.md).
+
 ## Flujo y arquitectura
 
 El frontend conserva la transcripción visible y una referencia opaca mientras está
@@ -24,7 +32,8 @@ Infrastructure/AI/Gemini/GeminiNonStreamingAssistantProvider usa la Interactions
 4. Siguiente pregunta: el backend valida esa referencia y envía solo la nueva pregunta,
    previous_interaction_id y las instrucciones. Google recupera el historial.
 
-El backend no guarda una copia de los mensajes ni crea una colección de conversaciones.
+El backend mantiene el turno actual en objetos de dominio durante la petición,
+sin persistir los mensajes ni crear una colección de conversaciones.
 Las reglas deben enviarse en todos los turnos porque Google no las hereda. Los mensajes
 previos sirven para interpretar preguntas, no para agregar requisitos al enunciado.
 El texto de respuesta se renderiza como texto seguro. No se muestran pensamientos

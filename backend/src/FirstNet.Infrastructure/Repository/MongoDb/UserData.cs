@@ -3,7 +3,7 @@ using MongoDB.Bson.Serialization.Attributes;
 namespace FirstNet.Infrastructure.Repository.MongoDb;
 
 [BsonIgnoreExtraElements]
-public sealed class UserDocument
+public sealed class UserData
 {
     [BsonId]
     public string Id { get; set; } = "";
@@ -15,7 +15,7 @@ public sealed class UserDocument
     public string Role { get; set; } = "";
 
     public User ToDomain() => new(Guid.Parse(Id), Username, PasswordHash, Role);
-    public static UserDocument FromDomain(User user) => new()
+    public static UserData FromDomain(User user) => new()
     {
         Id = user.Id.ToString("D"), Username = user.Username,
         PasswordHash = user.PasswordHash, Role = user.Role

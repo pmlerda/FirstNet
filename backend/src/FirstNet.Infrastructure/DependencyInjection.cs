@@ -1,3 +1,4 @@
+using UserData = FirstNet.Infrastructure.Repository.MongoDb.UserData;
 using FirstNet.Infrastructure.AI.Groq;
 using FirstNet.Infrastructure.AI.Gemini;
 using Microsoft.AspNetCore.DataProtection;
@@ -52,7 +53,7 @@ public static class DependencyInjection
         var options = new GroqOptions();
         configuration.GetSection("AI:Groq").Bind(options);
         services.AddSingleton(options);
-        services.AddHttpClient<IAssistantProvider, GroqAssistantProvider>(client => client.Timeout = TimeSpan.FromSeconds(45));
+        services.AddHttpClient<IAssistantProvider, GroqNonStreamingAssistantProvider>(client => client.Timeout = TimeSpan.FromSeconds(45));
         return "Groq/" + options.Model;
     }
 
@@ -132,7 +133,7 @@ public static class DependencyInjection
             return new MongoClient(clientSettings);
         });
         services.AddSingleton(sp => sp.GetRequiredService<IMongoClient>()
-            .GetDatabase(settings.DatabaseName).GetCollection<UserDocument>(settings.CollectionName));
+            .GetDatabase(settings.DatabaseName).GetCollection<UserData>(settings.CollectionName));
         services.AddScoped<IUserRepository, MongoDbUserRepository>();
         services.AddScoped<MongoDbInitializer>();
     }

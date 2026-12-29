@@ -10,7 +10,7 @@ public sealed class InitialUsers : Migration
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
     {
         modelBuilder.HasAnnotation("ProductVersion", "11.0.1");
-        var users = modelBuilder.Entity("FirstNet.Infrastructure.Repository.Sqlite.UserRow");
+        var users = modelBuilder.Entity("FirstNet.Infrastructure.Repository.Sqlite.UserData");
         users.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("TEXT");
         users.Property<string>("Username").IsRequired().HasMaxLength(100).HasColumnType("TEXT");
         users.Property<string>("PasswordHash").IsRequired().HasMaxLength(500).HasColumnType("TEXT");

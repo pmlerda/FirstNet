@@ -1,3 +1,4 @@
+using FirstNet.Domain;
 using FirstNet.Application.Ports;
 using FirstNet.Application.Common.Results;
 using FirstNet.Application.Common.Exceptions;
@@ -30,25 +31,38 @@ public sealed class AskTpiAssistant(IAssistantProvider provider, ITpiStatementSo
         string? conversationToken = null, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (userId == Guid.Empty) throw new ArgumentException("La sesión no es válida.");
-        if (string.IsNullOrWhiteSpace(question) || question.Length > 2000)
-            throw new ArgumentException("Escribí una consulta de entre 1 y 2000 caracteres.");
+        var conversation = new Conversation(userId, ConversationAssistant.Tpi);
+        var questionMessage = conversation.AddQuestion(question);
         string? continuationId = null;
         if (conversationToken is not null)
         {
             if (!SupportsHistory || string.IsNullOrWhiteSpace(conversationToken) || conversationToken.Length > 8192)
                 throw new AssistantConversationExpiredException();
-            continuationId = conversations.Unprotect(userId, conversationToken);
+            continuationId = conversations.Unprotect(conversation.OwnerId, conversationToken);
         }
         var instructions = Instructions + (SupportsHistory
             ? "\nPodés usar los intercambios anteriores de esta conversación para entender a qué se refiere la pregunta."
             : "\nCada pregunta es independiente; no tenés acceso a intercambios anteriores.");
-        var reply = await provider.ReplyAsync(new AssistantPrompt(instructions, statement.Read(), question.Trim()),
+        var reply = await provider.ReplyAsync(new AssistantPrompt(instructions, statement.Read(), questionMessage.Text),
             continuationId, cancellationToken);
         if (SupportsHistory && string.IsNullOrWhiteSpace(reply.ContinuationId))
             throw new AssistantUnavailableException("El asistente no pudo continuar la conversación.");
-        var token = SupportsHistory ? conversations.Protect(userId, reply.ContinuationId!) : null;
-        return new AssistantAnswer(reply.Answer, token, SupportsHistory, provider.Name,
+        var answer = CompleteReply(conversation, reply.Answer);
+        var token = SupportsHistory ? conversations.Protect(conversation.OwnerId, reply.ContinuationId!) : null;
+        return new AssistantAnswer(answer.Text, token, SupportsHistory, provider.Name,
             SupportsHistory ? reply.ContinuationId : null);
+    }
+
+    private static ChatMessage CompleteReply(Conversation conversation, string text)
+    {
+        try
+        {
+            conversation.AppendAnswer(text);
+            return conversation.CompleteAnswer();
+        }
+        catch (InvalidOperationException)
+        {
+            throw new AssistantUnavailableException("El asistente no devolvió una respuesta completa. Intentá nuevamente.");
+        }
     }
 }

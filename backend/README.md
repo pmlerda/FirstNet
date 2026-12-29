@@ -22,7 +22,8 @@ backend/
 
 ## Dependencias
 
-- Domain: entidad User, sin dependencias de frameworks.
+- Domain: User, Message y el modelo de chat Conversation/ChatMessage, sin dependencias de frameworks.
+  Ver [responsabilidades del chat](../docs/CHAT_DOMAIN.md).
 - Application → Domain: caso de uso AuthenticateUser y puertos IUserRepository, IPasswordService e IAuthenticateUser.
 - Infrastructure → Application y Domain: adaptadores de memoria, EF Core/SQLite, MongoDB / Atlas y hash de contraseñas de ASP.NET Identity.
 - API → Application e Infrastructure: adaptador HTTP, cookies, CSRF y composición de dependencias en Program.cs.
@@ -40,7 +41,7 @@ dotnet run --project src/FirstNet.Api/FirstNet.Api.csproj
 ```
 
 Persistence:Provider = InMemory en appsettings.json. El adaptador crea admin/admin y alumno/2k6
-con hash y sal al construir InMemoryUserRepository. Los guarda como InMemoryUser,
+con hash y sal al construir InMemoryUserRepository. Los guarda como UserData,
 con conversiones ToDomain() y FromDomain(). No se conecta ninguna base en este modo.
 
 ## Probar el adaptador real de base de datos (optativo)
@@ -101,25 +102,26 @@ de integración contra ese motor. No se simula DbSet ni se usa el proveedor EF I
 FirstNet.Infrastructure/
 ├── Repository/
 │   ├── InMemory/
-│   │   ├── InMemoryUser.cs
+│   │   ├── UserData.cs
 │   │   ├── InMemoryUserRepository.cs
 │   │   └── InMemoryMessageRepository.cs
 │   ├── Sqlite/
 │   │   ├── SqliteUserRepository.cs
 │   │   ├── FirstNetDbContext.cs
-│   │   ├── UserRow.cs
+│   │   ├── UserData.cs
 │   │   └── Migrations/
 │   └── MongoDb/
 │       ├── MongoDbUserRepository.cs
 │       ├── MongoDbOptions.cs
-│       ├── UserDocument.cs
+│       ├── UserData.cs
 │       └── MongoDbInitializer.cs
 └── Security/
 ```
 
 Los tres implementan Application.Ports.IUserRepository. El caso de uso no conoce
-qué almacenamiento se seleccionó. InMemoryUser, UserRow (SQLite) y UserDocument (MongoDB) se convierten a User
-mediante ToDomain() y FromDomain() dentro de cada adaptador. Todos comparan username exactamente, con mayúsculas.
+qué almacenamiento se seleccionó. Cada carpeta (InMemory, Sqlite y MongoDb) contiene
+su propio UserData, que se convierte al User del dominio mediante ToDomain() y
+FromDomain(). Los namespaces distinguen los tres modelos de almacenamiento. Todos comparan username exactamente, con mayúsculas.
 Las migraciones SQLite conservan su ID y esquema al reorganizarse las carpetas.
 
 ### Selección de proveedor

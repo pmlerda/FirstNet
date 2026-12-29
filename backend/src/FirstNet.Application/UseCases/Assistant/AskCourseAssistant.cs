@@ -1,3 +1,4 @@
+using FirstNet.Domain;
 using System.Runtime.CompilerServices;
 using FirstNet.Application.Common.Exceptions;
 using FirstNet.Application.Common.Results;
@@ -28,36 +29,47 @@ public sealed class AskCourseAssistant(IStreamingAssistantProvider provider, ITp
         string? conversationToken = null, [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (userId == Guid.Empty) throw new ArgumentException("La sesión no es válida.");
-        if (string.IsNullOrWhiteSpace(question) || question.Length > 2000)
-            throw new ArgumentException("Escribí una consulta de entre 1 y 2000 caracteres.");
+        var conversation = new Conversation(userId, ConversationAssistant.Course);
+        var questionMessage = conversation.AddQuestion(question);
         string? previous = null;
         if (conversationToken is not null)
         {
             if (string.IsNullOrWhiteSpace(conversationToken) || conversationToken.Length > 8192)
                 throw new AssistantConversationExpiredException();
-            previous = conversations.Unprotect(userId, conversationToken);
+            previous = conversations.Unprotect(conversation.OwnerId, conversationToken);
         }
-        var prompt = new AssistantPrompt(Instructions, statement.Read(), question.Trim());
-        var hasText = false;
+        var prompt = new AssistantPrompt(Instructions, statement.Read(), questionMessage.Text);
         await foreach (var item in provider.ReplyStreamAsync(prompt, previous, cancellationToken))
         {
             cancellationToken.ThrowIfCancellationRequested();
             switch (item)
             {
                 case AssistantTextDelta delta when delta.Text.Length > 0:
-                    hasText |= !string.IsNullOrWhiteSpace(delta.Text);
+                    AppendReply(conversation, delta.Text);
                     yield return new CourseChatText(delta.Text);
                     break;
                 case AssistantStreamCompleted completed:
-                    if (!hasText || string.IsNullOrWhiteSpace(completed.ContinuationId) || completed.ContinuationId.Length > 4096)
+                    if (string.IsNullOrWhiteSpace(completed.ContinuationId) || completed.ContinuationId.Length > 4096)
                         throw Incomplete();
-                    var token = conversations.Protect(userId, completed.ContinuationId);
+                    CompleteReply(conversation);
+                    var token = conversations.Protect(conversation.OwnerId, completed.ContinuationId);
                     yield return new CourseChatCompleted(provider.Name, completed.ContinuationId, token);
                     yield break;
             }
         }
         throw Incomplete();
+    }
+
+    private static void AppendReply(Conversation conversation, string text)
+    {
+        try { conversation.AppendAnswer(text); }
+        catch (InvalidOperationException) { throw Incomplete(); }
+    }
+
+    private static void CompleteReply(Conversation conversation)
+    {
+        try { conversation.CompleteAnswer(); }
+        catch (InvalidOperationException) { throw Incomplete(); }
     }
 
     private static AssistantUnavailableException Incomplete() =>
