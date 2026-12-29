@@ -7,7 +7,7 @@ using FirstNet.Application.Ports;
 
 namespace FirstNet.Infrastructure.AI.Groq;
 
-public sealed class GroqAssistantProvider(HttpClient client, GroqOptions options) : IAssistantProvider
+public sealed class GroqNonStreamingAssistantProvider(HttpClient client, GroqOptions options) : IAssistantProvider
 {
     public string Name => "Groq";
     public bool SupportsHistory => false;

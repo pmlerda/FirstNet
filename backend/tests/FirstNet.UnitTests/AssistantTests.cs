@@ -94,7 +94,7 @@ public sealed class AssistantTests
     public async Task Missing_key_does_not_make_a_network_call()
     {
         var handler = new StubHandler(_ => throw new Exception("Should not call"));
-        var adapter = new GroqAssistantProvider(new HttpClient(handler), new GroqOptions());
+        var adapter = new GroqNonStreamingAssistantProvider(new HttpClient(handler), new GroqOptions());
         await Assert.ThrowsAsync<AssistantUnavailableException>(() => adapter.ReplyAsync(Prompt()));
     }
 
@@ -118,7 +118,7 @@ public sealed class AssistantTests
 
     private static AssistantPrompt Prompt() => new("Test instructions", "Test reference", "Hola");
 
-    private static GroqAssistantProvider Create(HttpMessageHandler handler) => new(new HttpClient(handler),
+    private static GroqNonStreamingAssistantProvider Create(HttpMessageHandler handler) => new(new HttpClient(handler),
         new GroqOptions { ApiKey = "test-key", Model = "test-model" });
     private static HttpResponseMessage Response(HttpStatusCode status, string body) => new(status)
         { Content = new StringContent(body, Encoding.UTF8, "application/json") };

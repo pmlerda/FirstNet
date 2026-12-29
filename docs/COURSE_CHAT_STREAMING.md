@@ -1,5 +1,13 @@
 # Chat de la cátedra: recorrido nuevo con streaming
 
+## Modelo del dominio
+
+Los casos de uso trabajan con Conversation y ChatMessage del dominio para validar
+la pregunta, reunir la respuesta y confirmar que el turno terminó correctamente.
+AssistantPrompt, AssistantReply y AssistantStreamEvent siguen siendo contratos de
+Application/Ports. El modelo local representa el turno de la petición actual; no
+reconstruye ni persiste el historial remoto. Ver [modelo del chat](CHAT_DOMAIN.md).
+
 ## Qué ofrece
 
 Home → Chat de la cátedra, o http://localhost:5173/#link-4 en desarrollo.
@@ -83,7 +91,8 @@ se considera una respuesta incompleta, tanto en backend como en frontend.
 
 La primera petición a Gemini incluye material, instrucciones y pregunta. Las
 siguientes incluyen la pregunta nueva, las instrucciones y previous_interaction_id.
-Google mantiene el historial. El backend no guarda una copia de los mensajes.
+Google mantiene el historial. El backend conserva en Conversation únicamente el
+turno actual mientras procesa la petición, sin guardar un historial persistente.
 
 Solo cuando Google confirma status=completed se protege el nuevo identificador y
 se entrega al navegador. La protección se vincula a la cuenta, al modelo y a la

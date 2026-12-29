@@ -91,6 +91,22 @@ public sealed class AssistantConversationTests
         provider.Verify(p => p.ReplyAsync(It.IsAny<AssistantPrompt>(), null, It.IsAny<CancellationToken>()), Times.Once);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Empty_answer_is_not_a_completed_turn_and_never_protects_history(bool history)
+    {
+        var provider = new Mock<IAssistantProvider>(MockBehavior.Strict);
+        provider.SetupGet(p => p.SupportsHistory).Returns(history);
+        provider.Setup(p => p.ReplyAsync(It.IsAny<AssistantPrompt>(), null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new AssistantReply("   ", history ? "turn-1" : null));
+        var tokens = new Mock<IAssistantConversationTokens>(MockBehavior.Strict);
+        var ask = new AskTpiAssistant(provider.Object, new EmbeddedTpiStatementSource(), tokens.Object);
+
+        await Assert.ThrowsAsync<AssistantUnavailableException>(() => ask.ExecuteAsync(Guid.NewGuid(), "Pregunta"));
+        tokens.VerifyNoOtherCalls();
+    }
+
     private static IAssistantConversationTokens Tokens(IDataProtectionProvider protection) =>
         new DataProtectedAssistantConversationTokens(protection, "Gemini/test-model");
 }

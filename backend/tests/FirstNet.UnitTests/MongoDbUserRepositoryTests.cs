@@ -1,3 +1,4 @@
+using UserData = FirstNet.Infrastructure.Repository.MongoDb.UserData;
 using FirstNet.Application.Ports;
 using FirstNet.Domain;
 using FirstNet.Infrastructure;
@@ -18,19 +19,19 @@ public sealed class MongoDbUserRepositoryTests
     public async Task Maps_document_to_domain_and_binds_username_as_a_literal()
     {
         var user = CreateTestUser();
-        var collection = Collection(UserDocument.FromDomain(user));
+        var collection = Collection(UserData.FromDomain(user));
         using var cts = new CancellationTokenSource();
-        FilterDefinition<UserDocument>? filter = null;
-        FindOptions<UserDocument, UserDocument>? options = null;
+        FilterDefinition<UserData>? filter = null;
+        FindOptions<UserData, UserData>? options = null;
         CancellationToken forwarded = default;
-        collection.Setup(c => c.FindAsync(It.IsAny<FilterDefinition<UserDocument>>(),
-            It.IsAny<FindOptions<UserDocument, UserDocument>>(), It.IsAny<CancellationToken>()))
-            .Callback<FilterDefinition<UserDocument>, FindOptions<UserDocument, UserDocument>, CancellationToken>((f,o,t) => { filter=f; options=o; forwarded=t; })
-            .ReturnsAsync(Cursor(UserDocument.FromDomain(user)).Object);
+        collection.Setup(c => c.FindAsync(It.IsAny<FilterDefinition<UserData>>(),
+            It.IsAny<FindOptions<UserData, UserData>>(), It.IsAny<CancellationToken>()))
+            .Callback<FilterDefinition<UserData>, FindOptions<UserData, UserData>, CancellationToken>((f,o,t) => { filter=f; options=o; forwarded=t; })
+            .ReturnsAsync(Cursor(UserData.FromDomain(user)).Object);
         var username = "admin' OR 1=1";
         var result = await new MongoDbUserRepository(collection.Object).FindByUsernameAsync(username, cts.Token);
         Assert.Equal(user, result);
-        var rendered = filter!.Render(new RenderArgs<UserDocument>(BsonSerializer.SerializerRegistry.GetSerializer<UserDocument>(), BsonSerializer.SerializerRegistry));
+        var rendered = filter!.Render(new RenderArgs<UserData>(BsonSerializer.SerializerRegistry.GetSerializer<UserData>(), BsonSerializer.SerializerRegistry));
         Assert.Equal(new BsonDocument("username", username), rendered);
         Assert.Equal("simple", options!.Collation.Locale);
         Assert.Equal(2, options.Limit);
@@ -46,7 +47,7 @@ public sealed class MongoDbUserRepositoryTests
     [Fact]
     public async Task Duplicate_users_are_not_silently_accepted()
     {
-        var doc = UserDocument.FromDomain(CreateTestUser());
+        var doc = UserData.FromDomain(CreateTestUser());
         await Assert.ThrowsAsync<InvalidOperationException>(() => new MongoDbUserRepository(Collection(doc, doc).Object).FindByUsernameAsync("admin"));
     }
 
@@ -62,11 +63,11 @@ public sealed class MongoDbUserRepositoryTests
     public void Bson_schema_roundtrips_guid_and_hash_without_a_plaintext_password()
     {
         var user = CreateTestUser();
-        var bson = UserDocument.FromDomain(user).ToBsonDocument();
+        var bson = UserData.FromDomain(user).ToBsonDocument();
         Assert.Equal(user.Id.ToString("D"), bson["_id"].AsString);
         Assert.Equal(user.PasswordHash, bson["passwordHash"].AsString);
         Assert.False(bson.Contains("password"));
-        Assert.Equal(user, BsonSerializer.Deserialize<UserDocument>(bson).ToDomain());
+        Assert.Equal(user, BsonSerializer.Deserialize<UserData>(bson).ToDomain());
     }
 
     [Fact]
@@ -129,18 +130,18 @@ public sealed class MongoDbUserRepositoryTests
     private static User CreateTestUser() => new(Guid.NewGuid(), "admin", "hash-de-prueba", "Administrador");
 
     private static IConfiguration Config(Dictionary<string,string?> values) => new ConfigurationBuilder().AddInMemoryCollection(values).Build();
-    private static Mock<IAsyncCursor<UserDocument>> Cursor(params UserDocument[] documents)
+    private static Mock<IAsyncCursor<UserData>> Cursor(params UserData[] documents)
     {
-        var cursor = new Mock<IAsyncCursor<UserDocument>>();
+        var cursor = new Mock<IAsyncCursor<UserData>>();
         cursor.SetupGet(c => c.Current).Returns(documents);
         cursor.SetupSequence(c => c.MoveNextAsync(It.IsAny<CancellationToken>())).ReturnsAsync(true).ReturnsAsync(false);
         return cursor;
     }
-    private static Mock<IMongoCollection<UserDocument>> Collection(params UserDocument[] documents)
+    private static Mock<IMongoCollection<UserData>> Collection(params UserData[] documents)
     {
-        var collection = new Mock<IMongoCollection<UserDocument>>();
-        collection.Setup(c => c.FindAsync(It.IsAny<FilterDefinition<UserDocument>>(),
-            It.IsAny<FindOptions<UserDocument, UserDocument>>(), It.IsAny<CancellationToken>())).ReturnsAsync(Cursor(documents).Object);
+        var collection = new Mock<IMongoCollection<UserData>>();
+        collection.Setup(c => c.FindAsync(It.IsAny<FilterDefinition<UserData>>(),
+            It.IsAny<FindOptions<UserData, UserData>>(), It.IsAny<CancellationToken>())).ReturnsAsync(Cursor(documents).Object);
         return collection;
     }
 }

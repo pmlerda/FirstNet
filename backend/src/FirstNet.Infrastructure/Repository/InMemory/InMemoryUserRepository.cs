@@ -4,7 +4,7 @@ namespace FirstNet.Infrastructure.Repository.InMemory;
 
 public sealed class InMemoryUserRepository : IUserRepository
 {
-    private readonly InMemoryUser[] users;
+    private readonly UserData[] users;
 
     public InMemoryUserRepository(IPasswordService passwords)
     {
@@ -23,9 +23,9 @@ public sealed class InMemoryUserRepository : IUserRepository
         return Task.FromResult(storedUser?.ToDomain());
     }
 
-    private static InMemoryUser CreateInitialUser(IPasswordService passwords, Guid id, string username, string password, string role)
+    private static UserData CreateInitialUser(IPasswordService passwords, Guid id, string username, string password, string role)
     {
         var user = new User(id, username, "", role);
-        return InMemoryUser.FromDomain(user with { PasswordHash = passwords.Hash(user, password) });
+        return UserData.FromDomain(user with { PasswordHash = passwords.Hash(user, password) });
     }
 }
